@@ -1,0 +1,58 @@
+.page-width {
+  --layout-gutter: max(var(--page-gutter), min(7.5vw, calc(19vw - 9.25rem)));
+  width: min(calc(100% - 2 * var(--layout-gutter)), var(--page-max));
+  margin-inline: auto;
+}
+
+a.action-link:hover { text-decoration: underline; }
+
+.action-link {
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--radius-pill);
+  background: var(--color-navy);
+  color: var(--color-on-navy);
+  font-size: var(--size-ui);
+  font-weight: 700;
+  text-align: center;
+}
+
+h1, h2, blockquote {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.04em;
+}
+
+h2 {
+  font-size: var(--size-heading);
+  line-height: 1;
+}
+
+.media {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-media);
+  background: var(--color-placeholder);
+}
+
+.media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding-block: var(--space-xl);
+  border-top: 1px solid var(--color-divider);
+  font: var(--size-ui) / 1.45 var(--font-mono);
+  color: var(--color-navy);
+}
+
+.pending-route { padding-block: var(--space-section); }
+.pending-route h1 { margin-bottom: var(--space-sm); font-size: var(--size-heading); }

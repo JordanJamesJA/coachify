@@ -1,0 +1,433 @@
+.directory {
+  padding-block: var(--space-xl) var(--space-section);
+}
+
+.directory h1 {
+  font-size: clamp(2.375rem, 5.3vw, 4.625rem);
+  line-height: 0.98;
+  margin-bottom: var(--space-xl);
+}
+
+.directory-intro {
+  color: var(--color-muted);
+  margin-top: var(--space-sm);
+}
+
+.directory-toolbar {
+  display: flex;
+  gap: var(--space-lg);
+  align-items: center;
+  margin-top: var(--space-xl);
+}
+
+.directory-search {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  color: var(--color-on-navy);
+}
+
+.directory-search input {
+  width: 100%;
+  min-height: clamp(2.8125rem, 4.85vw, 4.1875rem);
+  padding: var(--space-sm) calc(var(--space-lg) + 1.75rem) var(--space-sm) var(--space-lg);
+  border: 0;
+  border-radius: var(--radius-media);
+  background: var(--color-directory-blue);
+  color: inherit;
+  font: inherit;
+}
+
+.directory-search input::placeholder { color: var(--color-on-navy); }
+.directory-search input::-webkit-search-cancel-button { filter: brightness(0) invert(1); }
+
+.directory-search svg {
+  position: absolute;
+  inset-inline-end: var(--space-lg);
+  top: 50%;
+  translate: 0 -50%;
+  pointer-events: none;
+}
+
+.directory-search svg, .filter-toggle svg { width: 1.4rem; height: 1.4rem; }
+
+.filter-toggle, .filter-actions button {
+  min-height: var(--target-min);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+
+.filter-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-lg);
+  border: 1px solid var(--color-navy);
+  border-radius: var(--radius-pill);
+  color: var(--color-navy);
+  background: transparent;
+}
+
+.filter-count {
+  min-width: 1.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-navy);
+  color: var(--color-on-navy);
+  font-size: var(--size-ui);
+}
+
+.directory-filters {
+  margin-top: var(--space-xl);
+  padding: var(--space-md);
+  background: var(--color-directory-panel);
+  border-radius: var(--radius-media);
+}
+
+.filter-fields, .filter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.filter-fields { justify-content: space-between; align-items: flex-start; }
+
+.filter-fields select, .filter-date input, .period-options {
+  min-height: var(--target-min);
+  max-width: 100%;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: var(--color-on-navy);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.filter-fields select, .filter-date input { padding: var(--space-xs); }
+
+.filter-period {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.period-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  padding-inline: 0.125rem;
+}
+
+.period-options label {
+  display: flex;
+  min-height: var(--target-min);
+  align-items: stretch;
+  position: relative;
+}
+
+.period-options span {
+  display: flex;
+  align-items: center;
+  padding: var(--space-xs);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.period-options input:checked + span { background: var(--color-directory-selected); }
+.period-options input:focus-visible + span { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+.filter-date { display: block; margin-top: var(--space-xs); }
+
+.filter-actions {
+  justify-content: flex-end;
+  margin-top: var(--space-sm);
+}
+
+.filter-actions button, .coach-times summary {
+  padding: var(--space-xs) var(--space-md);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--color-directory-blue);
+  color: var(--color-on-navy);
+}
+
+.filter-actions button[type='submit'] { background: var(--color-navy); }
+
+.filter-toggle:hover, .filter-actions button:hover, .coach-times summary:hover {
+  text-decoration: underline;
+}
+
+.coach-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-xl) var(--space-lg);
+  margin-top: var(--space-xl);
+}
+
+.directory-empty { margin-top: var(--space-lg); }
+
+.coach-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: stretch;
+  gap: var(--space-md);
+  min-width: 0;
+  padding: var(--space-lg) var(--space-sm) var(--space-md);
+  border-radius: var(--radius-coach-card);
+  background: var(--color-navy);
+  color: var(--color-on-navy);
+  text-align: center;
+}
+
+.coach-card .media--directory {
+  width: min(100%, 8.875rem);
+  aspect-ratio: 1;
+  background: var(--color-coach-placeholder);
+}
+
+.media--directory img { object-position: center 35%; }
+
+.coach-experience {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-top: calc(-1 * var(--space-md));
+  padding-inline: var(--space-sm);
+  border-radius: var(--radius-pill);
+  background: var(--color-directory-panel);
+  color: var(--color-text);
+  font-size: var(--size-ui);
+}
+
+.coach-experience svg { width: 1rem; height: 1rem; }
+.coach-identity p { font-size: clamp(1.05rem, 1.65vw, 1.4rem); }
+
+.coach-card h3 {
+  margin: 0;
+  font-size: clamp(1.375rem, 2.325vw, 2rem);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+
+.coach-skills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-xs);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.coach-skills li {
+  flex: 1;
+  padding: 0.25rem var(--space-xs);
+  border-radius: var(--radius-pill);
+  background: var(--color-directory-blue);
+  font-size: var(--size-ui);
+}
+
+.coach-description { margin-bottom: auto; }
+
+.coach-availability {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  width: 100%;
+  font-size: var(--size-ui);
+}
+
+.coach-availability > span:first-child {
+  padding: 0.25rem var(--space-xs);
+  border-radius: var(--radius-pill);
+  background: var(--color-available-bg);
+  color: var(--color-available-text);
+}
+
+.coach-times { width: 100%; }
+
+.coach-times summary {
+  display: grid;
+  place-items: center;
+  min-height: var(--target-min);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.coach-times summary::-webkit-details-marker { display: none; }
+.coach-times summary:focus-visible { outline-color: var(--color-on-navy); }
+.coach-times ul { padding: 0; list-style: none; }
+.coach-times p { margin-top: var(--space-sm); }
+
+@media (800px <= width < 1280px) {
+  .directory {
+    --layout-gutter: max(var(--page-gutter), 4.75vw);
+    max-width: 58rem;
+    padding-bottom: calc(1.5 * var(--space-section));
+  }
+
+  .directory h1 { margin-bottom: var(--space-sm); }
+  .directory-intro { max-width: 66ch; }
+
+  .directory-toolbar {
+    flex-wrap: nowrap;
+    gap: var(--space-md);
+  }
+
+  .directory-filters {
+    margin-top: var(--space-lg);
+    padding: var(--space-sm);
+  }
+
+  .filter-fields {
+    justify-content: flex-start;
+    gap: var(--space-xs) var(--space-sm);
+  }
+
+  .coach-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-xl) var(--space-sm);
+  }
+
+  .coach-card {
+    grid-column: span 2;
+    min-height: clamp(34rem, 71.375vw, 38rem);
+    padding-inline: var(--space-md);
+  }
+
+  .coach-card:last-child:nth-child(odd) { grid-column: 2 / span 2; }
+
+  .coach-card .media--directory { width: min(100%, clamp(8.875rem, 18vw, 11rem)); }
+}
+
+.filter-actions .filter-cancel { display: none; }
+
+@media (width < 800px) {
+  .directory {
+    --layout-gutter: max(var(--page-gutter), 4.75vw);
+    padding-top: var(--space-lg);
+    padding-bottom: calc(2 * var(--space-section));
+  }
+
+  .directory h1 {
+    max-width: 23ch;
+    margin-bottom: var(--space-sm);
+    font-size: clamp(1.875rem, 6vw, 2.875rem);
+    line-height: 1.05;
+  }
+
+  .directory h2 { font-size: clamp(1.5rem, 4.5vw, 2.125rem); }
+
+  .directory-intro {
+    max-width: 62ch;
+    margin-top: var(--space-xs);
+    font-size: 0.9375rem;
+  }
+
+  .directory-toolbar {
+    gap: var(--space-xs);
+    margin-top: var(--space-lg);
+    font-size: var(--size-ui);
+  }
+
+  .directory-search input {
+    padding: var(--space-xs) calc(1rem + 2 * var(--space-xs)) var(--space-xs) var(--space-sm);
+  }
+
+  .directory-search svg { inset-inline-end: var(--space-xs); }
+  .directory-search svg, .filter-toggle svg { width: 1rem; height: 1rem; }
+
+  .filter-toggle {
+    flex-shrink: 0;
+    padding: var(--space-xs) var(--space-sm);
+  }
+
+  .directory-filters {
+    margin-top: var(--space-sm);
+    padding: var(--space-sm);
+    font-size: var(--size-ui);
+  }
+
+  .filter-fields {
+    justify-content: flex-start;
+    gap: var(--space-xs);
+  }
+
+  .filter-fields > * { min-width: 0; max-width: 100%; }
+
+  .filter-actions { gap: var(--space-xs); }
+  .filter-actions .filter-cancel { display: inline-block; }
+  .filter-actions button { padding-inline: var(--space-xs); }
+
+  .filter-actions .filter-clear {
+    margin-inline-end: auto;
+    background: transparent;
+    color: var(--color-navy);
+  }
+
+  .coach-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(1.75rem, 6vw, 3rem) var(--space-sm);
+    margin-top: var(--space-lg);
+  }
+
+  .coach-grid:not(:has(.coach-times[open])) { grid-auto-rows: 1fr; }
+
+  .coach-card {
+    grid-column: span 2;
+    min-height: clamp(17.5rem, 48vw, 22rem);
+    gap: var(--space-xs);
+    padding: var(--space-sm) var(--space-xs);
+    overflow-wrap: anywhere;
+  }
+
+  .coach-card:last-child:nth-child(odd) { grid-column: 2 / span 2; }
+
+  .coach-card .media--directory {
+    width: min(100%, clamp(3.375rem, 15vw, 6.5rem));
+    border-radius: 50%;
+  }
+
+  .coach-card .coach-experience {
+    margin-top: calc(-1 * var(--space-xs));
+    padding-inline: var(--space-xs);
+    font-size: 0.6875rem;
+  }
+
+  .coach-card .coach-experience svg { width: 0.75rem; height: 0.75rem; }
+
+  .coach-identity p { font-size: clamp(0.8125rem, 2.5vw, 1rem); }
+  .coach-card h3 { font-size: clamp(1rem, 3.2vw, 1.375rem); }
+
+  .coach-skills { gap: 0.25rem; }
+  .coach-skills li {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    padding: 0.15rem 0.3rem;
+    font-size: clamp(0.6875rem, 1.9vw, 0.8125rem);
+  }
+
+  .coach-description { display: none; }
+
+  .coach-availability {
+    justify-content: center;
+    margin-top: auto;
+    gap: 0.25rem var(--space-xs);
+    font-size: clamp(0.75rem, 2vw, var(--size-ui));
+  }
+
+  .coach-times { font-size: clamp(0.75rem, 2vw, var(--size-ui)); }
+}
+
+.coach-times .coach-book-link {
+  margin-top: var(--space-xs);
+  border: 1px solid var(--color-directory-panel);
+}
+
+.coach-book-link:focus-visible { outline-color: var(--color-on-navy); }
