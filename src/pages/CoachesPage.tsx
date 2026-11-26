@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import CoachCard from '../components/CoachCard'
+import Dropdown, { type DropdownOption } from '../components/Dropdown'
 import SiteFooter from '../components/SiteFooter'
 import SiteHeader from '../components/SiteHeader'
 import { coaches } from '../data/coaches'
@@ -12,9 +13,28 @@ const periods = [
   { value: 'date', label: 'Pick a Date' },
 ] as const
 
+type DropdownKey = Exclude<keyof CoachFilters, 'period' | 'date'>
+
+const dropdownOptions: { [Key in DropdownKey]: readonly DropdownOption<CoachFilters[Key]>[] } = {
+  topic: [{ value: '', label: 'Any Topic' }, ...coachTopics.map((topic) => ({ value: topic, label: topic }))],
+  time: [
+    { value: '', label: 'Any Time' },
+    { value: 'morning', label: 'Morning' },
+    { value: 'afternoon', label: 'Afternoon' },
+  ],
+  coachId: [{ value: '', label: 'Any Coach' }, ...coaches.map(({ id, name }) => ({ value: id, label: name }))],
+  experience: [
+    { value: '', label: 'Any Experience' },
+    { value: '5', label: '5+ years' },
+    { value: '8', label: '8+ years' },
+    { value: '10', label: '10+ years' },
+  ],
+}
+
 export default function CoachesPage() {
   const [query, setQuery] = useState('')
   const [expanded, setExpanded] = useState(true)
+  const [openFilter, setOpenFilter] = useState<DropdownKey | null>(null)
   const [draft, setDraft] = useState(emptyFilters)
   const [applied, setApplied] = useState(emptyFilters)
   const filterToggle = useRef<HTMLButtonElement>(null)
@@ -28,15 +48,30 @@ export default function CoachesPage() {
     setDraft((previous) => ({ ...previous, [key]: value }))
   }
 
+  function renderDropdown<Key extends DropdownKey>(key: Key, label: string) {
+    return (
+      <Dropdown<CoachFilters[Key]>
+        label={label}
+        options={dropdownOptions[key]}
+        value={draft[key]}
+        open={expanded && openFilter === key}
+        onOpenChange={(open) => setOpenFilter((current) => open ? key : current === key ? null : current)}
+        onChange={(value) => updateFilter(key, value)}
+      />
+    )
+  }
+
   function clearFilters() {
+    setOpenFilter(null)
     setDraft(emptyFilters)
     setApplied(emptyFilters)
   }
 
   function cancelFilters() {
+    setOpenFilter(null)
     setDraft(applied)
     setExpanded(false)
-    filterToggle.current?.focus({ preventScroll: true })
+    filterToggle.current?.focus()
   }
 
   return (
@@ -65,7 +100,10 @@ export default function CoachesPage() {
                 <circle cx="10" cy="10" r="7" /><path d="m15 15 6 6" />
               </svg>
             </div>
-            <button type="button" className="filter-toggle" ref={filterToggle} aria-expanded={expanded} aria-controls="coach-filters" onClick={() => setExpanded(!expanded)}>
+            <button type="button" className="filter-toggle" ref={filterToggle} aria-expanded={expanded} aria-controls="coach-filters" onClick={() => {
+              setOpenFilter(null)
+              setExpanded(!expanded)
+            }}>
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
                 <path d="M3 4h18l-7 9v7l-4-2v-5z" />
               </svg>
@@ -76,16 +114,11 @@ export default function CoachesPage() {
 
           <form className="directory-filters" id="coach-filters" hidden={!expanded} onSubmit={(event) => {
             event.preventDefault()
+            setOpenFilter(null)
             setApplied(draft)
           }}>
             <div className="filter-fields">
-              <label>
-                <span className="sr-only">Topic</span>
-                <select value={draft.topic} onChange={(event) => updateFilter('topic', event.target.value)}>
-                  <option value="">Any Topic</option>
-                  {coachTopics.map((topic) => <option key={topic}>{topic}</option>)}
-                </select>
-              </label>
+              {renderDropdown('topic', 'Topic')}
 
               <fieldset className="filter-period">
                 <legend className="sr-only">Availability date</legend>
@@ -105,38 +138,14 @@ export default function CoachesPage() {
                 )}
               </fieldset>
 
-              <label>
-                <span className="sr-only">Time of day</span>
-                <select value={draft.time} onChange={(event) => {
-                  const { value } = event.target
-                  updateFilter('time', value === 'morning' || value === 'afternoon' ? value : '')
-                }}>
-                  <option value="">Any Time</option>
-                  <option value="morning">Morning</option>
-                  <option value="afternoon">Afternoon</option>
-                </select>
-              </label>
+              {renderDropdown('time', 'Time of day')}
 
-              <label>
-                <span className="sr-only">Coach</span>
-                <select value={draft.coachId} onChange={(event) => updateFilter('coachId', event.target.value)}>
-                  <option value="">Any Coach</option>
-                  {coaches.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
-                </select>
-              </label>
+              {renderDropdown('coachId', 'Coach')}
 
-              <label>
-                <span className="sr-only">Experience</span>
-                <select value={draft.experience} onChange={(event) => updateFilter('experience', event.target.value)}>
-                  <option value="">Any Experience</option>
-                  <option value="5">5+ years</option>
-                  <option value="8">8+ years</option>
-                  <option value="10">10+ years</option>
-                </select>
-              </label>
+              {renderDropdown('experience', 'Experience')}
             </div>
             <div className="filter-actions">
-              <button className="filter-clear" type="button" onClick={clearFilters}>Clear Filters</button>
+              <button className="filter-clear" data-idle={!count && !Object.values(draft).some(Boolean)} type="button" onClick={clearFilters}>Clear Filters</button>
               <button className="filter-cancel" type="button" onClick={cancelFilters}>Cancel</button>
               <button type="submit">Apply Filters</button>
             </div>

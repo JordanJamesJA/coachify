@@ -26,7 +26,7 @@ export default function CoachCard({ coach, slots, matchingSlots }: CoachCardProp
         {coach.experience} years
       </p>
       <div className="coach-identity">
-        <p>{coach.topic} Coach</p>
+        <p>{coach.topic}<span className="coach-title-suffix"> Coach</span></p>
         <h3 id={`coach-${coach.id}`}>{coach.name}</h3>
       </div>
       <ul className="coach-skills" aria-label="Skills" role="list">

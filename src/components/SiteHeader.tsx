@@ -10,6 +10,7 @@ type SiteHeaderProps = {
   navigation?: typeof site.navigation
   endContent?: ReactNode
   className?: string
+  minimal?: boolean
   additionalMobileLinks?: readonly { label: string; href: string }[]
 }
 
@@ -24,7 +25,7 @@ function MenuIcon() {
 }
 
 export default function SiteHeader({
-  action, navigation = site.navigation, endContent, className, additionalMobileLinks = [],
+  action, navigation = site.navigation, endContent, className, additionalMobileLinks = [], minimal = false,
 }: SiteHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [closing, setClosing] = useState(false)
@@ -120,7 +121,7 @@ export default function SiteHeader({
   return (
     <>
       <a className="skip-link" href="#main-content">Skip to content</a>
-      <header className={className ? `site-header page-width ${className}` : 'site-header page-width'}>
+      <header className={className ? `site-header page-width ${className}` : 'site-header page-width'} data-variant={minimal ? 'minimal' : undefined}>
         <Link className="wordmark" to="/">{wordmark}</Link>
         <button
           className="site-header-toggle"
@@ -142,7 +143,7 @@ export default function SiteHeader({
         >
           <MenuIcon />
         </button>
-        <div className="site-header-menu">{navigationElement}{actionElement}</div>
+        <div className="site-header-menu">{!minimal && navigationElement}{actionElement}</div>
         <dialog
           className="mobile-navigation"
           id={menuId}

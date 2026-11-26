@@ -3,6 +3,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router'
 import { cancelBooking, createMockBookings } from './data/bookingManagement'
 import BookSlotPage from './pages/BookSlotPage'
+import BookingConfirmationPage from './pages/BookingConfirmationPage'
 import CoachesPage from './pages/CoachesPage'
 import HomePage from './pages/HomePage'
 import MyBookingsPage from './pages/MyBookingsPage'
@@ -13,7 +14,7 @@ function AppRoutes() {
   const [bookings, setBookings] = useState(createMockBookings)
 
   useLayoutEffect(() => {
-    const titles: Record<string, string> = { '/coaches': 'Coaches', '/book-a-slot': 'Book a Slot', '/my-bookings': 'My Bookings', '/contact': 'Contact' }
+    const titles: Record<string, string> = { '/coaches': 'Coaches', '/book-a-slot': 'Book a Slot', '/my-bookings': 'My Bookings', '/success-state': 'Booking Confirmation', '/contact': 'Contact' }
     document.title = titles[pathname] ? `${titles[pathname]} | Coachify` : 'Coachify'
     const changed = previousKey.current !== key
     previousKey.current = key
@@ -42,9 +43,10 @@ function AppRoutes() {
         <BookSlotPage bookings={bookings} onConfirm={(booking) => setBookings((current) =>
           booking.rescheduledFrom
             ? current.map((entry) => entry.id === booking.id ? booking : entry)
-            : [...current, booking],
+            : current.some(({ id }) => id === booking.id) ? current : [...current, booking],
         )} />
       } />
+      <Route path="/success-state" element={<BookingConfirmationPage bookings={bookings} />} />
       <Route path="/my-bookings" element={
         <MyBookingsPage bookings={bookings} onCancel={(id) => {
           const now = new Date()

@@ -111,7 +111,7 @@
     gap: var(--space-xs);
   }
 
-  .site-header:not(:has(.site-header-menu > :is(.action-link, .booking-header-actions))) {
+  .site-header:not([data-variant='minimal']):not(:has(.site-header-menu > :is(.action-link, .booking-header-actions))) {
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   }
 
@@ -280,4 +280,9 @@
   }
 
   .mobile-navigation nav { margin-bottom: clamp(3.5rem, 17vw, 5rem); }
+}
+
+.site-header[data-variant='minimal'] {
+  --layout-gutter: max(var(--page-gutter), 3.6vw);
+  grid-template-columns: minmax(0, 1fr) auto;
 }

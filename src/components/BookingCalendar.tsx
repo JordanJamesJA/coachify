@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { dateKey } from '../data/coachDirectory'
+import Dropdown from './Dropdown'
 
 const monthLabel = new Intl.DateTimeFormat('en-US', { month: 'long' })
 const dateLabel = new Intl.DateTimeFormat('en-US', { dateStyle: 'full' })
@@ -8,13 +9,17 @@ const weekdays = [
   ['Thu', 'Thursday'], ['Fri', 'Friday'], ['Sat', 'Saturday'],
 ]
 
+export type CalendarDropdown = 'month' | 'year'
+
 type BookingCalendarProps = {
+  openDropdown: CalendarDropdown | null
+  onDropdownOpenChange: (dropdown: CalendarDropdown, open: boolean) => void
   days: readonly Date[]
   selected: Date
   onSelect: (date: Date) => void
 }
 
-export default function BookingCalendar({ days, selected, onSelect }: BookingCalendarProps) {
+export default function BookingCalendar({ days, selected, onSelect, openDropdown, onDropdownOpenChange }: BookingCalendarProps) {
   const [shownMonth, setShownMonth] = useState(() => new Date(selected.getFullYear(), selected.getMonth(), 1))
   const year = shownMonth.getFullYear()
   const month = shownMonth.getMonth()
@@ -27,22 +32,28 @@ export default function BookingCalendar({ days, selected, onSelect }: BookingCal
   return (
     <div className="booking-calendar">
       <div className="calendar-controls">
-        <label>
-          <span className="sr-only">Calendar month</span>
-          <select value={month} onChange={(event) => setShownMonth(new Date(year, Number(event.target.value), 1))}>
-            {months.map((value) => <option key={value} value={value}>{monthLabel.format(new Date(year, value, 1))}</option>)}
-          </select>
-        </label>
-        <label>
-          <span className="sr-only">Calendar year</span>
-          <select value={year} onChange={(event) => {
-            const nextYear = Number(event.target.value)
+        <Dropdown
+          label="Calendar month"
+          variant="compact"
+          value={String(month)}
+          options={months.map((value) => ({ value: String(value), label: monthLabel.format(new Date(year, value, 1)) }))}
+          open={openDropdown === 'month'}
+          onOpenChange={(open) => onDropdownOpenChange('month', open)}
+          onChange={(value) => setShownMonth(new Date(year, Number(value), 1))}
+        />
+        <Dropdown
+          label="Calendar year"
+          variant="compact"
+          value={String(year)}
+          options={years.map((value) => ({ value: String(value), label: String(value) }))}
+          open={openDropdown === 'year'}
+          onOpenChange={(open) => onDropdownOpenChange('year', open)}
+          onChange={(value) => {
+            const nextYear = Number(value)
             const firstDay = days.find((day) => day.getFullYear() === nextYear)
             if (firstDay) setShownMonth(new Date(nextYear, firstDay.getMonth(), 1))
-          }}>
-            {years.map((value) => <option key={value}>{value}</option>)}
-          </select>
-        </label>
+          }}
+        />
       </div>
 
       <div className="calendar-days" role="group" aria-label={`${monthLabel.format(shownMonth)} ${year}`}>

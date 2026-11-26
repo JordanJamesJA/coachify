@@ -8,11 +8,12 @@ const navigation = [
   myBookings,
 ]
 
-export default function BookingHeader({ floatingNavigation = false }: { floatingNavigation?: boolean }) {
+export default function BookingHeader({ floatingNavigation = false, minimal = false }: { floatingNavigation?: boolean; minimal?: boolean }) {
   return (
     <SiteHeader
       className={floatingNavigation ? 'booking-header--floating' : undefined}
       navigation={navigation}
+      minimal={minimal}
       additionalMobileLinks={[myBookings]}
       endContent={
         <div className="booking-header-actions">
