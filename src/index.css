@@ -6,7 +6,9 @@
   --color-navy: #0c1c3d;
   --color-on-navy: #fff;
   --color-divider: #e6e1e3;
-  --color-focus: #1b54a2;
+  --color-focus: #0c1c3d;
+  --color-focus-inner: #fff;
+  --color-control-border: #344961;
   --color-frame: #080808;
   --color-frame-edge: #807e7d;
   --color-directory-blue: #46699c;
@@ -56,8 +58,9 @@ a { color: inherit; }
 img { display: block; max-width: 100%; }
 
 :focus-visible {
-  outline: 3px solid var(--color-focus);
-  outline-offset: 4px;
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--color-focus-inner);
 }
 
 .sr-only {

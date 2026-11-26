@@ -274,6 +274,11 @@ function BookingForm({ bookings, onConfirm, initialCoach, original }: BookSlotPa
                 })}
               </div>
 
+              <p className="sr-only" role="status">
+                {selected
+                  ? `Selected ${dateLabel.format(selected.startAt)}, ${timeLabel.formatRange(selected.startAt, selected.endAt)}, ${duration} minutes.`
+                  : !slots.some((slot) => slot.available) ? 'No available times for this day and duration.' : ''}
+              </p>
               <section aria-labelledby="booking-summary-title">
                 <div className="booking-summary-mobile-heading">
                   <StepHeading id="summary-step" step={4}>Summary of Booking</StepHeading>
@@ -287,7 +292,7 @@ function BookingForm({ bookings, onConfirm, initialCoach, original }: BookSlotPa
                     <div><dt>Duration</dt><dd>{duration} min</dd></div>
                   </dl>
                   <button className="action-link" type="submit" disabled={!selected}>{original ? 'Confirm Reschedule' : 'Confirm Booking'}</button>
-                  <p role="status">{message}</p>
+                  <p role="alert">{message}</p>
                 </div>
               </section>
             </section>

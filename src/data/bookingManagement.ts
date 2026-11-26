@@ -1,4 +1,4 @@
-import { canBook, createDraft, getAvailability, type Booking, type BookingDraft, type SessionDuration } from './booking'
+import { canBook, createDraft, getAvailability, type Booking, type BookingDraft, type CancellationReason, type SessionDuration } from './booking'
 import { coaches } from './coaches'
 
 export type BookingGroup = 'upcoming' | 'past' | 'cancelled'
@@ -31,9 +31,9 @@ export function getBookingStats(bookings: readonly Booking[]) {
   }
 }
 
-export function cancelBooking(bookings: Booking[], id: string, now: Date): Booking[] {
+export function cancelBooking(bookings: Booking[], id: string, now: Date, reason?: CancellationReason): Booking[] {
   return bookings.map((booking) =>
-    booking.id === id && isManageable(booking, now) ? { ...booking, status: 'cancelled' } : booking,
+    booking.id === id && isManageable(booking, now) ? { ...booking, status: 'cancelled', cancellationReason: reason } : booking,
   )
 }
 

@@ -5,7 +5,16 @@
   padding-block: var(--space-xl);
 }
 
-.confirmation-page:focus { outline: none; }
+.confirmation-page:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.confirmation-page:focus-visible h1 {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--color-focus-inner);
+}
 
 .confirmation-card {
   width: min(100%, 56rem);

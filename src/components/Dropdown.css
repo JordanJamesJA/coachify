@@ -118,3 +118,13 @@
     transition: opacity 180ms ease, translate 180ms ease, visibility 180ms;
   }
 }
+
+.filter-dropdown-trigger[data-variant='dark'] {
+  border-radius: var(--radius-control);
+  background: var(--color-frame);
+  color: var(--color-on-navy);
+}
+
+.filter-dropdown-trigger[data-variant='dark']:is(:hover, :focus-visible, [aria-expanded='true']) {
+  border-color: var(--color-directory-panel);
+}

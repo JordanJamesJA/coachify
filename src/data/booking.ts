@@ -8,10 +8,12 @@ export type TimeRange = { startAt: number; endAt: number }
 export type AvailabilityWindow = TimeRange & { coachId: string }
 export type TimeSlot = TimeRange & { available: boolean }
 export type BookingDraft = TimeRange & { coachId: string; duration: SessionDuration; goals: string }
+export type CancellationReason = 'schedule-conflict' | 'plans-changed' | 'booked-by-mistake' | 'other'
 export type Booking = BookingDraft & {
   id: string
   status: 'confirmed' | 'pending' | 'cancelled'
   rescheduledFrom?: TimeRange
+  cancellationReason?: CancellationReason
 }
 
 const minute = 60_000

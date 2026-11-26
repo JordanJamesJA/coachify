@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type KeyboardEvent } from 'react'
 import { dateKey } from '../data/coachDirectory'
 import Dropdown from './Dropdown'
 
@@ -21,13 +21,33 @@ type BookingCalendarProps = {
 
 export default function BookingCalendar({ days, selected, onSelect, openDropdown, onDropdownOpenChange }: BookingCalendarProps) {
   const [shownMonth, setShownMonth] = useState(() => new Date(selected.getFullYear(), selected.getMonth(), 1))
+  const [focusedDay, setFocusedDay] = useState<string>()
   const year = shownMonth.getFullYear()
   const month = shownMonth.getMonth()
   const years = [...new Set(days.map((day) => day.getFullYear()))]
   const months = [...new Set(days.filter((day) => day.getFullYear() === year).map((day) => day.getMonth()))]
   const enabledDays = new Set(days.map(dateKey))
+  const visibleDays = days.filter((day) => day.getMonth() === month && day.getFullYear() === year).map(dateKey)
+  const tabStop = [focusedDay, dateKey(selected), visibleDays[0]].find((key) => key && visibleDays.includes(key))
   const firstWeekday = shownMonth.getDay()
   const monthLength = new Date(year, month + 1, 0).getDate()
+
+  function moveDay(event: KeyboardEvent<HTMLButtonElement>, day: number) {
+    const offsets: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }
+    const offset = offsets[event.key]
+    if (offset === undefined && event.key !== 'Home' && event.key !== 'End') return
+    event.preventDefault()
+
+    const buttons = [...(event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('button:enabled') ?? [])]
+    const weekday = new Date(year, month, day).getDay()
+    const inWeek = buttons.filter((button) => {
+      const value = Number(button.dataset.day)
+      return value >= day - weekday && value <= day + (6 - weekday)
+    })
+    const target = event.key === 'Home' ? inWeek[0] : event.key === 'End' ? inWeek.at(-1)
+      : buttons.find((button) => Number(button.dataset.day) === day + offset)
+    target?.focus()
+  }
 
   return (
     <div className="booking-calendar">
@@ -65,13 +85,34 @@ export default function BookingCalendar({ days, selected, onSelect, openDropdown
           const isSelected = key === dateKey(selected)
           const enabled = enabledDays.has(key)
 
-          return (
+          function moveDay(event: KeyboardEvent<HTMLButtonElement>, day: number) {
+    const offsets: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }
+    const offset = offsets[event.key]
+    if (offset === undefined && event.key !== 'Home' && event.key !== 'End') return
+    event.preventDefault()
+
+    const buttons = [...(event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('button:enabled') ?? [])]
+    const weekday = new Date(year, month, day).getDay()
+    const inWeek = buttons.filter((button) => {
+      const value = Number(button.dataset.day)
+      return value >= day - weekday && value <= day + (6 - weekday)
+    })
+    const target = event.key === 'Home' ? inWeek[0] : event.key === 'End' ? inWeek.at(-1)
+      : buttons.find((button) => Number(button.dataset.day) === day + offset)
+    target?.focus()
+  }
+
+  return (
             <button
               type="button"
               key={key}
               aria-label={`${dateLabel.format(day)}${enabled ? '' : ', outside booking window'}`}
               aria-pressed={isSelected}
               disabled={!enabled}
+              tabIndex={enabled && key === tabStop ? 0 : -1}
+              data-day={index + 1}
+              onFocus={() => setFocusedDay(key)}
+              onKeyDown={(event) => moveDay(event, index + 1)}
               onClick={() => onSelect(day)}
             >
               {index + 1}{isSelected && <span aria-hidden="true">✓</span>}

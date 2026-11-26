@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type MouseEvent, type ReactNode } f
 import { Link, NavLink, useNavigate } from 'react-router'
 import { assets } from '../assets'
 import { site } from '../content/site'
+import { keepDialogTabFocus } from '../hooks/keepDialogTabFocus'
 import DestinationLink from './DestinationLink'
 import './SiteHeader.css'
 
@@ -120,7 +121,6 @@ export default function SiteHeader({
 
   return (
     <>
-      <a className="skip-link" href="#main-content">Skip to content</a>
       <header className={className ? `site-header page-width ${className}` : 'site-header page-width'} data-variant={minimal ? 'minimal' : undefined}>
         <Link className="wordmark" to="/">{wordmark}</Link>
         <button
@@ -155,6 +155,7 @@ export default function SiteHeader({
             beginClose()
           }}
           onClose={handleClosed}
+          onKeyDown={keepDialogTabFocus}
           onTransitionEnd={(event) => {
             if (
               event.target === event.currentTarget && event.propertyName === 'opacity' &&
@@ -165,7 +166,7 @@ export default function SiteHeader({
           }}
         >
           <div className="mobile-navigation-heading">
-            <Link className="wordmark" to="/" onClick={(event) => selectLink(event, '/')}>{wordmark}</Link>
+            <Link className="wordmark" to="/" inert={closing} onClick={(event) => selectLink(event, '/')}>{wordmark}</Link>
             <button className="site-header-toggle" type="button" aria-label="Close navigation" ref={closeButton} onClick={() => beginClose()}>
               <MenuIcon />
             </button>

@@ -9,7 +9,8 @@ type DropdownProps<Value extends string> = {
   options: readonly DropdownOption<Value>[]
   value: Value
   open: boolean
-  variant?: 'default' | 'compact'
+  variant?: 'default' | 'compact' | 'dark'
+  portalContainer?: HTMLElement | null
   onOpenChange: (open: boolean) => void
   onChange: (value: Value) => void
 }
@@ -37,7 +38,7 @@ function positionPanel(trigger: HTMLButtonElement, panel: HTMLDivElement, list: 
 }
 
 export default function Dropdown<Value extends string>({
-  label, options, value, open, variant = 'default', onOpenChange, onChange,
+  label, options, value, open, variant = 'default', portalContainer, onOpenChange, onChange,
 }: DropdownProps<Value>) {
   const listId = useId()
   const trigger = useRef<HTMLButtonElement>(null)
@@ -196,7 +197,7 @@ export default function Dropdown<Value extends string>({
             ))}
           </ul>
         </div>,
-        document.body,
+        portalContainer ?? document.body,
       )}
     </>
   )

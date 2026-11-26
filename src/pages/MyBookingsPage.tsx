@@ -1,11 +1,13 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from 'react'
 import { Link, useLocation } from 'react-router'
 import { getCoachPortrait } from '../assets'
 import BookingHeader from '../components/BookingHeader'
+import Dropdown, { type DropdownOption } from '../components/Dropdown'
 import RoundedMedia from '../components/RoundedMedia'
-import type { Booking } from '../data/booking'
+import type { Booking, CancellationReason } from '../data/booking'
 import { getBookingGroups, getBookingStats, isManageable, type BookingGroup } from '../data/bookingManagement'
 import { coaches } from '../data/coaches'
+import { keepDialogTabFocus } from '../hooks/keepDialogTabFocus'
 import './MyBookingsPage.css'
 
 const dateLabel = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
@@ -16,7 +18,29 @@ const groups: { id: BookingGroup; label: string; empty: string }[] = [
   { id: 'cancelled', label: 'Cancelled', empty: 'You have no cancelled sessions.' },
 ]
 
-type MyBookingsPageProps = { bookings: readonly Booking[]; onCancel: (id: string) => void }
+const reasonOptions: readonly DropdownOption<CancellationReason | ''>[] = [
+  { value: '', label: 'Select a reason…' },
+  { value: 'schedule-conflict', label: 'Scheduling conflict' },
+  { value: 'plans-changed', label: 'Plans changed' },
+  { value: 'booked-by-mistake', label: 'Booked by mistake' },
+  { value: 'other', label: 'Other' },
+]
+
+const tabletQuery = '(800px <= width < 1280px)'
+function subscribeToTablet(listener: () => void) {
+  const viewport = window.matchMedia(tabletQuery)
+  viewport.addEventListener('change', listener)
+  return () => viewport.removeEventListener('change', listener)
+}
+
+function isTablet() {
+  return window.matchMedia(tabletQuery).matches
+}
+
+type MyBookingsPageProps = {
+  bookings: readonly Booking[]
+  onCancel: (id: string, reason: CancellationReason | undefined, now: Date) => void
+}
 
 function BookingStatIcon({ type }: { type: 'successful' | 'cancelled' | 'rescheduled' }) {
   return (
@@ -39,7 +63,10 @@ export default function MyBookingsPage({ bookings, onCancel }: MyBookingsPagePro
   const [cancelTarget, setCancelTarget] = useState<Booking>()
   const [feedback, setFeedback] = useState('')
   const { state } = useLocation()
-  const dialog = useRef<HTMLDialogElement>(null)
+  const [dialog, setDialog] = useState<HTMLDialogElement | null>(null)
+  const [reason, setReason] = useState<CancellationReason | ''>('')
+  const [reasonOpen, setReasonOpen] = useState(false)
+  const tablet = useSyncExternalStore(subscribeToTablet, isTablet)
   const keepButton = useRef<HTMLButtonElement>(null)
   const trigger = useRef<HTMLButtonElement>(null)
   const filterButton = useRef<HTMLButtonElement>(null)
@@ -58,13 +85,16 @@ export default function MyBookingsPage({ bookings, onCancel }: MyBookingsPagePro
   ] as const
 
   useLayoutEffect(() => {
-    if (!cancelTarget || !dialog.current || dialog.current.open) return
-    dialog.current.showModal()
+    if (!cancelTarget || !dialog || dialog.open) return
+    dialog.showModal()
     keepButton.current?.focus()
-  }, [cancelTarget])
+  }, [cancelTarget, dialog])
 
   function openCancellation(booking: Booking, button: HTMLButtonElement) {
+    if (cancelTarget || dialog?.open || !isManageable(booking, new Date())) return
     cancelledInDialog.current = false
+    setReason('')
+    setReasonOpen(false)
     trigger.current = button
     setCancelTarget(booking)
   }
@@ -72,22 +102,51 @@ export default function MyBookingsPage({ bookings, onCancel }: MyBookingsPagePro
   function closeCancellation() {
     if (cancelledInDialog.current || !trigger.current?.isConnected) filterButton.current?.focus()
     else trigger.current.focus()
+    setReasonOpen(false)
     setCancelTarget(undefined)
   }
 
   function confirmCancellation() {
-    if (!cancelTarget) return
-    if (isManageable(cancelTarget, new Date())) {
+    if (!cancelTarget || !dialog?.open || cancelledInDialog.current) return
+    const booking = bookings.find(({ id }) => id === cancelTarget.id)
+    const submittedAt = new Date()
+    if (booking && isManageable(booking, submittedAt)) {
       cancelledInDialog.current = true
-      onCancel(cancelTarget.id)
+      onCancel(booking.id, reason || undefined, submittedAt)
       setFeedback('Booking cancelled. You can find it under Cancelled.')
     } else {
       setFeedback('This session has already started and can no longer be cancelled.')
     }
-    dialog.current?.close()
+    dialog.close()
+  }
+
+  function moveCategory(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    const count = groups.length
+    let next: number
+    switch (event.key) {
+      case 'ArrowLeft': next = (index + count - 1) % count; break
+      case 'ArrowRight': next = (index + 1) % count; break
+      case 'Home': next = 0; break
+      case 'End': next = count - 1; break
+      default: return
+    }
+
+    event.preventDefault()
+    setFilter(groups[next].id)
+    event.currentTarget.parentElement?.querySelectorAll('button').item(next)?.focus()
   }
 
   const cancellationCoach = coaches.find(({ id }) => id === cancelTarget?.coachId)
+  const keepBooking = (
+    <button className="action-link" type="button" key="keep" ref={keepButton} onClick={() => dialog?.close()}>
+      Keep My Booking
+    </button>
+  )
+  const cancelBooking = (
+    <button className="action-link" type="button" key="confirm" onClick={confirmCancellation}>
+      Confirm Cancellation
+    </button>
+  )
 
   return (
     <>
@@ -131,13 +190,18 @@ export default function MyBookingsPage({ bookings, onCancel }: MyBookingsPagePro
 
         <section className="booking-register" aria-labelledby="booking-register-title">
           <h2 className="sr-only" id="booking-register-title">Booking history</h2>
-          <div className="booking-filters" role="group" aria-label="Filter sessions">
-            {groups.map(({ id, label }) => (
+          <div className="booking-filters" role="tablist" aria-label="Booking categories">
+            {groups.map(({ id, label }, index) => (
               <button
                 type="button"
                 key={id}
                 ref={filter === id ? filterButton : undefined}
-                aria-pressed={filter === id}
+                id={`booking-tab-${id}`}
+                role="tab"
+                aria-controls="booking-register-results"
+                aria-selected={filter === id}
+                tabIndex={filter === id ? 0 : -1}
+                onKeyDown={(event) => moveCategory(event, index)}
                 onClick={() => setFilter(id)}
               >
                 {label}{id === 'upcoming' && ` (${bookingGroups.upcoming.length})`}
@@ -145,66 +209,127 @@ export default function MyBookingsPage({ bookings, onCancel }: MyBookingsPagePro
             ))}
           </div>
 
-          <p className={bookingGroups[filter].length ? 'sr-only' : 'bookings-empty'} role="status">
-            {bookingGroups[filter].length
-              ? `${bookingGroups[filter].length} ${bookingGroups[filter].length === 1 ? 'session' : 'sessions'} shown.`
-              : selectedGroup?.empty}
-          </p>
-          <div className="booking-register-list">
-            {bookingGroups[filter].map((booking) => {
-              const coach = coaches.find(({ id }) => id === booking.coachId)
-              const status = filter === 'past' && booking.status === 'confirmed' ? 'completed' : booking.status
-              return (
-                <article className="booking-entry" key={booking.id} aria-labelledby={`booking-${booking.id}`}>
-                  <div className="booking-entry-head">
-                    {coach && <RoundedMedia src={getCoachPortrait(coach.id)} alt="" variant="booking-history" />}
-                    <div className="booking-entry-identity">
-                      <h3 id={`booking-${booking.id}`}>{coach?.name ?? 'Coaching session'}</h3>
-                      {coach && (
-                        <>
-                          <p>{coach.topic} Coach</p>
-                          <ul className="booking-entry-skills" aria-label="Skills" role="list">
-                            {coach.skills.map((skill) => <li key={skill}>{skill}</li>)}
-                          </ul>
-                        </>
+          <div id="booking-register-results" role="tabpanel" aria-labelledby={`booking-tab-${filter}`} tabIndex={0}>
+            <p className={bookingGroups[filter].length ? 'sr-only' : 'bookings-empty'} role="status">
+              {bookingGroups[filter].length
+                ? `${bookingGroups[filter].length} ${bookingGroups[filter].length === 1 ? 'session' : 'sessions'} shown.`
+                : selectedGroup?.empty}
+            </p>
+            <div className="booking-register-list">
+              {bookingGroups[filter].map((booking) => {
+                const coach = coaches.find(({ id }) => id === booking.coachId)
+                const status = filter === 'past' && booking.status === 'confirmed' ? 'completed' : booking.status
+                const appointment = (
+                  <p className="booking-entry-date">
+                    <strong>{filter === 'upcoming' ? 'Due:' : 'Scheduled:'}</strong>
+                    <time dateTime={new Date(booking.startAt).toISOString()}>{dateLabel.format(booking.startAt)}</time>
+                    <span>{timeLabel.formatRange(booking.startAt, booking.endAt)}</span>
+                  </p>
+                )
+                return (
+                  <article className="booking-entry" key={booking.id} aria-labelledby={`booking-${booking.id}`}>
+                    <div className="booking-entry-head">
+                      {coach && <RoundedMedia src={getCoachPortrait(coach.id)} alt="" variant="booking-history" />}
+                      <div className="booking-entry-identity">
+                        <h3 id={`booking-${booking.id}`}>{coach?.name ?? 'Coaching session'}</h3>
+                        {coach && (
+                          <>
+                            <p>{coach.topic} Coach</p>
+                            <ul className="booking-entry-skills" aria-label="Skills" role="list">
+                              {coach.skills.map((skill) => <li key={skill}>{skill}</li>)}
+                            </ul>
+                          </>
+                        )}
+                      </div>
+                      <span className={`booking-status booking-status--${status}`}>{status}</span>
+                    </div>
+                    <div className="booking-entry-bottom">
+                      {appointment}
+                      {coach && isManageable(booking, now) && (
+                        <div className="booking-entry-actions">
+                          <Link className="action-link" to={{ pathname: '/book-a-slot', search: new URLSearchParams({ reschedule: booking.id }).toString() }}>
+                            Reschedule<span className="sr-only"> session with {coach.name}</span>
+                          </Link>
+                          <button className="action-link booking-danger" type="button" onClick={(event) => openCancellation(booking, event.currentTarget)}>
+                            Cancel<span className="sr-only"> session with {coach.name}</span>
+                          </button>
+                        </div>
                       )}
                     </div>
-                    <span className={`booking-status booking-status--${status}`}>{status}</span>
-                  </div>
-                  <div className="booking-entry-bottom">
-                    <p className="booking-entry-date">
-                      <strong>{filter === 'upcoming' ? 'Due:' : 'Scheduled:'}</strong>
-                      <time dateTime={new Date(booking.startAt).toISOString()}>{dateLabel.format(booking.startAt)}</time>
-                      <span>{timeLabel.formatRange(booking.startAt, booking.endAt)}</span>
-                    </p>
-                    {coach && isManageable(booking, now) && (
-                      <div className="booking-entry-actions">
-                        <Link className="action-link" to={{ pathname: '/book-a-slot', search: new URLSearchParams({ reschedule: booking.id }).toString() }}>
-                          Reschedule<span className="sr-only"> session with {coach.name}</span>
-                        </Link>
-                        <button className="action-link booking-danger" type="button" onClick={(event) => openCancellation(booking, event.currentTarget)}>
-                          Cancel<span className="sr-only"> session with {coach.name}</span>
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                </article>
-              )
-            })}
+                    <details className="booking-entry-details">
+                      <summary>
+                        <span className="sr-only">Appointment details{coach && ` for ${coach.name}`}</span>
+                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="m6 9 6 6 6-6" />
+                        </svg>
+                      </summary>
+                      {appointment}
+                      <p className="booking-entry-detail-status">{status}</p>
+                    </details>
+                  </article>
+                )
+              })}
+            </div>
           </div>
         </section>
 
         <Link className="action-link bookings-find" to="/coaches">Find a Coach</Link>
 
-        <dialog className="booking-cancel-dialog" ref={dialog} aria-labelledby="cancel-booking-title" aria-describedby="cancel-booking-detail" onClose={closeCancellation}>
+        <dialog className="booking-cancel-dialog" ref={setDialog} aria-labelledby="cancel-booking-title" aria-describedby="cancel-booking-detail" onClose={closeCancellation} onKeyDown={keepDialogTabFocus}>
           <h2 id="cancel-booking-title">Cancel this booking?</h2>
-          <p id="cancel-booking-detail">
-            {cancelTarget && <>Your session{cancellationCoach && ` with ${cancellationCoach.name}`} on {dateLabel.format(cancelTarget.startAt)} at {timeLabel.format(cancelTarget.startAt)} will be cancelled.</>}
-          </p>
-          <div className="booking-entry-actions">
-            <button className="action-link" type="button" ref={keepButton} onClick={() => dialog.current?.close()}>Keep booking</button>
-            <button className="action-link booking-danger" type="button" onClick={confirmCancellation}>Cancel booking</button>
-          </div>
+          <p id="cancel-booking-detail">Are you sure you want to cancel this booking?</p>
+          {cancelTarget && (
+            <>
+              <div className="booking-cancel-summary">
+                <span className="booking-spotlight-avatar" aria-hidden="true">
+                  {cancellationCoach?.name.split(' ').map((part) => part[0]).join('') ?? 'C'}
+                </span>
+                <div>
+                  <p><strong>{cancellationCoach?.name ?? 'Coaching session'}</strong></p>
+                  {cancellationCoach && <p>{cancellationCoach.topic} Coach</p>}
+                  <p>
+                    <time dateTime={new Date(cancelTarget.startAt).toISOString()}>{dateLabel.format(cancelTarget.startAt)}</time>
+                    {' · '}{timeLabel.formatRange(cancelTarget.startAt, cancelTarget.endAt)}
+                  </p>
+                </div>
+              </div>
+
+              <p className="booking-cancel-explanation">
+                This time will open up for other learners. Need a different time?{' '}
+                <Link
+                  to={{ pathname: '/book-a-slot', search: new URLSearchParams({ reschedule: cancelTarget.id }).toString() }}
+                  onClick={() => dialog?.close()}
+                >
+                  Reschedule instead
+                </Link>
+              </p>
+
+              <p className="booking-cancel-warning">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 3 2 21h20L12 3Z" /><path d="M12 9v5m0 3v.25" />
+                </svg>
+                Cancelling a booking will release your reserved session.
+              </p>
+
+              <div className="booking-cancel-reason">
+                <p>Reason for cancelling (optional)</p>
+                <Dropdown
+                  label="Reason for cancelling (optional)"
+                  options={reasonOptions}
+                  value={reason}
+                  open={reasonOpen}
+                  onOpenChange={setReasonOpen}
+                  onChange={setReason}
+                  variant="dark"
+                  portalContainer={dialog}
+                />
+              </div>
+
+              <div className="booking-cancel-actions">
+                {tablet ? [cancelBooking, keepBooking] : [keepBooking, cancelBooking]}
+              </div>
+            </>
+          )}
         </dialog>
       </main>
     </>
