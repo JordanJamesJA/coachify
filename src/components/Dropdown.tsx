@@ -5,6 +5,7 @@ import './Dropdown.css'
 export type DropdownOption<Value extends string> = { value: Value; label: string }
 
 type DropdownProps<Value extends string> = {
+  className?: string
   label: string
   options: readonly DropdownOption<Value>[]
   value: Value
@@ -38,7 +39,7 @@ function positionPanel(trigger: HTMLButtonElement, panel: HTMLDivElement, list: 
 }
 
 export default function Dropdown<Value extends string>({
-  label, options, value, open, variant = 'default', portalContainer, onOpenChange, onChange,
+  label, options, value, open, variant = 'default', portalContainer, onOpenChange, onChange, className,
 }: DropdownProps<Value>) {
   const listId = useId()
   const trigger = useRef<HTMLButtonElement>(null)
@@ -143,7 +144,7 @@ export default function Dropdown<Value extends string>({
     <>
       <button
         type="button"
-        className="filter-dropdown-trigger"
+        className={className ? `filter-dropdown-trigger ${className}` : 'filter-dropdown-trigger'}
         data-variant={variant}
         ref={trigger}
         role="combobox"

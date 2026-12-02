@@ -15,20 +15,25 @@ type BookingCalendarProps = {
   openDropdown: CalendarDropdown | null
   onDropdownOpenChange: (dropdown: CalendarDropdown, open: boolean) => void
   days: readonly Date[]
-  selected: Date
+  availableDays: readonly Date[]
+  selected?: Date
   onSelect: (date: Date) => void
 }
 
-export default function BookingCalendar({ days, selected, onSelect, openDropdown, onDropdownOpenChange }: BookingCalendarProps) {
-  const [shownMonth, setShownMonth] = useState(() => new Date(selected.getFullYear(), selected.getMonth(), 1))
+export default function BookingCalendar({ days, availableDays, selected, onSelect, openDropdown, onDropdownOpenChange }: BookingCalendarProps) {
+  const [shownMonth, setShownMonth] = useState(() => {
+    const initial = selected ?? days[0]
+    return new Date(initial.getFullYear(), initial.getMonth(), 1)
+  })
   const [focusedDay, setFocusedDay] = useState<string>()
   const year = shownMonth.getFullYear()
   const month = shownMonth.getMonth()
   const years = [...new Set(days.map((day) => day.getFullYear()))]
   const months = [...new Set(days.filter((day) => day.getFullYear() === year).map((day) => day.getMonth()))]
-  const enabledDays = new Set(days.map(dateKey))
-  const visibleDays = days.filter((day) => day.getMonth() === month && day.getFullYear() === year).map(dateKey)
-  const tabStop = [focusedDay, dateKey(selected), visibleDays[0]].find((key) => key && visibleDays.includes(key))
+  const enabledDays = new Set(availableDays.map(dateKey))
+  const selectedKey = selected && dateKey(selected)
+  const visibleDays = availableDays.filter((day) => day.getMonth() === month && day.getFullYear() === year).map(dateKey)
+  const tabStop = [focusedDay, selectedKey, visibleDays[0]].find((key) => key && visibleDays.includes(key))
   const firstWeekday = shownMonth.getDay()
   const monthLength = new Date(year, month + 1, 0).getDate()
 
@@ -39,12 +44,14 @@ export default function BookingCalendar({ days, selected, onSelect, openDropdown
     event.preventDefault()
 
     const buttons = [...(event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('button:enabled') ?? [])]
+    const index = buttons.indexOf(event.currentTarget)
     const weekday = new Date(year, month, day).getDay()
     const inWeek = buttons.filter((button) => {
       const value = Number(button.dataset.day)
       return value >= day - weekday && value <= day + (6 - weekday)
     })
     const target = event.key === 'Home' ? inWeek[0] : event.key === 'End' ? inWeek.at(-1)
+      : Math.abs(offset) === 1 ? buttons[index + offset]
       : buttons.find((button) => Number(button.dataset.day) === day + offset)
     target?.focus()
   }
@@ -82,31 +89,14 @@ export default function BookingCalendar({ days, selected, onSelect, openDropdown
         {Array.from({ length: monthLength }, (_, index) => {
           const day = new Date(year, month, index + 1)
           const key = dateKey(day)
-          const isSelected = key === dateKey(selected)
+          const isSelected = key === selectedKey
           const enabled = enabledDays.has(key)
 
-          function moveDay(event: KeyboardEvent<HTMLButtonElement>, day: number) {
-    const offsets: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }
-    const offset = offsets[event.key]
-    if (offset === undefined && event.key !== 'Home' && event.key !== 'End') return
-    event.preventDefault()
-
-    const buttons = [...(event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('button:enabled') ?? [])]
-    const weekday = new Date(year, month, day).getDay()
-    const inWeek = buttons.filter((button) => {
-      const value = Number(button.dataset.day)
-      return value >= day - weekday && value <= day + (6 - weekday)
-    })
-    const target = event.key === 'Home' ? inWeek[0] : event.key === 'End' ? inWeek.at(-1)
-      : buttons.find((button) => Number(button.dataset.day) === day + offset)
-    target?.focus()
-  }
-
-  return (
+          return (
             <button
               type="button"
               key={key}
-              aria-label={`${dateLabel.format(day)}${enabled ? '' : ', outside booking window'}`}
+              aria-label={`${dateLabel.format(day)}${enabled ? '' : ', unavailable'}`}
               aria-pressed={isSelected}
               disabled={!enabled}
               tabIndex={enabled && key === tabStop ? 0 : -1}

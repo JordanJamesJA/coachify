@@ -7,6 +7,7 @@ import RoundedMedia from '../components/RoundedMedia'
 import BookingHeader from '../components/BookingHeader'
 import { isManageable, rescheduleBooking } from '../data/bookingManagement'
 import { coaches, type Coach } from '../data/coaches'
+import { dateKey } from '../data/coachDirectory'
 import {
   canBook, createDraft, getAvailability, getBookingDays, getTimeSlots, sessionDurations,
   type Booking, type SessionDuration,
@@ -26,15 +27,21 @@ const nextLabel = new Intl.DateTimeFormat('en-US', { weekday: 'short', hour: 'nu
 
 type BookSlotPageProps = { bookings: readonly Booking[]; onConfirm: (booking: Booking) => void }
 
-function StepHeading({ step, mobileStep, id, children }: { step: number; mobileStep?: number; id: string; children: ReactNode }) {
+function StepHeading({ step, id, children }: { step: number; id: string; children: ReactNode }) {
   return (
     <h2 className="booking-step-title" id={id}>
-      <span aria-hidden="true">
-        <span className="booking-step-desktop">{step}</span>
-        {mobileStep && <span className="booking-step-mobile">{mobileStep}</span>}
-      </span>
+      <span aria-hidden="true">{step}</span>
       {children}
     </h2>
+  )
+}
+
+function BookingAvatar({ coach }: { coach: Coach }) {
+  return (
+    <span className="booking-avatar" aria-hidden="true">
+      <span>{coach.name.split(' ').map((part) => part[0]).join('')}</span>
+      <RoundedMedia as="span" src={getCoachPortrait(coach.id)} alt="" variant="booking" />
+    </span>
   )
 }
 
@@ -44,11 +51,22 @@ export default function BookSlotPage(props: BookSlotPageProps) {
   const original = props.bookings.find(({ id }) => id === rescheduleId)
   const coachId = original?.coachId ?? params.get('coach')
   const initialCoach = coaches.find(({ id }) => id === coachId)
+  const requestedDuration = sessionDurations.find((duration) => duration === Number(params.get('duration')))
+  const requestedStart = Number(params.get('startAt'))
+  const now = new Date()
+  const requestedDay = getBookingDays(now).find((day) =>
+    day.toDateString() === new Date(requestedStart).toDateString(),
+  )
+  const selection = !original && initialCoach && requestedDuration && requestedDay &&
+    getTimeSlots(requestedDay, initialCoach.id, requestedDuration, getAvailability(initialCoach, now), props.bookings, now)
+      .some((slot) => slot.startAt === requestedStart && slot.available)
+    ? { startAt: requestedStart, duration: requestedDuration }
+    : undefined
 
   if (rescheduleId !== null && (!original || !initialCoach || !isManageable(original, new Date()))) {
     return (
       <>
-        <BookingHeader />
+        <BookingHeader className="book-page-header" />
         <main id="main-content" className="page-width book-page" tabIndex={-1}>
           <h1>Reschedule a Session</h1>
           <p className="booking-intro">This booking is no longer available to reschedule.</p>
@@ -60,29 +78,26 @@ export default function BookSlotPage(props: BookSlotPageProps) {
 
   return (
     <BookingForm
-      key={rescheduleId ?? `new-${coachId ?? ''}`}
+      key={rescheduleId ?? `new-${coachId ?? ''}-${params.get('startAt') ?? ''}-${params.get('duration') ?? ''}`}
       {...props}
       initialCoach={initialCoach ?? coaches[0]}
       original={original}
+      selection={selection}
     />
   )
 }
 
-function BookingForm({ bookings, onConfirm, initialCoach, original }: BookSlotPageProps & { initialCoach: Coach; original?: Booking }) {
+function BookingForm({ bookings, onConfirm, initialCoach, original, selection }: BookSlotPageProps & {
+  initialCoach: Coach
+  original?: Booking
+  selection?: { startAt: number; duration: SessionDuration }
+}) {
   const navigate = useNavigate()
   const confirmationId = useRef<string>(null)
-  const [openedAt] = useState(() => new Date())
   const [coach, setCoach] = useState(initialCoach)
-  const [duration, setDuration] = useState<SessionDuration>(original?.duration ?? 45)
-  const [date, setDate] = useState(() => {
-    const days = getBookingDays(openedAt)
-    const windows = getAvailability(initialCoach, openedAt)
-    const conflicts = bookings.filter(({ id }) => id !== original?.id)
-    const first = days.flatMap((day) => getTimeSlots(day, initialCoach.id, duration, windows, conflicts, openedAt))
-      .find((slot) => slot.available && slot.startAt !== original?.startAt)
-    return new Date(first?.startAt ?? openedAt.getTime())
-  })
-  const [startAt, setStartAt] = useState<number>()
+  const [duration, setDuration] = useState<SessionDuration>(original?.duration ?? selection?.duration ?? 45)
+  const [preferredDay, setPreferredDay] = useState(() => selection ? dateKey(new Date(selection.startAt)) : undefined)
+  const [startAt, setStartAt] = useState(selection?.startAt)
   const [goals, setGoals] = useState(original?.goals ?? '')
   const [message, setMessage] = useState('')
   const [calendarKey, setCalendarKey] = useState(0)
@@ -92,9 +107,13 @@ function BookingForm({ bookings, onConfirm, initialCoach, original }: BookSlotPa
   const days = getBookingDays(now)
   const windows = getAvailability(coach, now)
   const conflicts = original ? bookings.filter(({ id }) => id !== original.id) : bookings
-  const slots = getOptions(date)
+  const schedule = days.map((day) => ({ day, slots: getOptions(day) }))
+  const availableSchedule = schedule.filter(({ slots }) => slots.some((slot) => slot.available))
+  const activeDay = availableSchedule.find(({ day }) => dateKey(day) === preferredDay) ?? availableSchedule[0]
+  const date = activeDay?.day
+  const slots = activeDay?.slots ?? []
   const selected = slots.find((slot) => slot.startAt === startAt && slot.available)
-  const next = days.flatMap(getOptions).find((slot) => slot.available)
+  const next = availableSchedule[0]?.slots.find((slot) => slot.available)
   const orderedCoaches = original ? [initialCoach] : featuredCoachIds.includes(initialCoach.id)
     ? coachOrder
     : [initialCoach, ...coachOrder.filter(({ id }) => id !== initialCoach.id)]
@@ -111,21 +130,17 @@ function BookingForm({ bookings, onConfirm, initialCoach, original }: BookSlotPa
   }
 
   function getOptions(day: Date) {
-    return getTimeSlots(day, coach.id, duration, windows, conflicts, now).map((slot) =>
-      slot.startAt === original?.startAt ? { ...slot, available: false } : slot,
-    )
+    return getTimeSlots(day, coach.id, duration, windows, conflicts, now)
+      .filter((slot) => windows.some(({ startAt, endAt }) => startAt <= slot.startAt && slot.endAt <= endAt))
+      .map((slot) => slot.startAt === original?.startAt ? { ...slot, available: false } : slot)
   }
 
   function chooseCoach(nextCoach: Coach) {
     if (nextCoach.id === coach.id) return
 
-    const nextWindows = getAvailability(nextCoach, now)
-    const nextSlot = days.flatMap((day) => getTimeSlots(day, nextCoach.id, duration, nextWindows, bookings, now)).find((slot) => slot.available)
     setCoach(nextCoach)
-    if (nextSlot) {
-      setDate(new Date(nextSlot.startAt))
-      setCalendarKey((key) => key + 1)
-    }
+    setPreferredDay(undefined)
+    setCalendarKey((key) => key + 1)
     setStartAt(undefined)
     setMessage('')
   }
@@ -162,17 +177,14 @@ function BookingForm({ bookings, onConfirm, initialCoach, original }: BookSlotPa
 
   return (
     <>
-      <BookingHeader />
+      <BookingHeader className="book-page-header" />
       <main id="main-content" className="page-width book-page" tabIndex={-1}>
         <h1>{original ? 'Reschedule a Session' : 'Book a Session'}</h1>
         <p className="booking-intro">{original ? 'Select a new day and time for this session.' : 'Select a coach, day and time.'}</p>
 
         <section className="booking-profile" aria-labelledby="booking-coach-name">
           <div className="booking-profile-title">
-            <div className="booking-avatar" aria-hidden="true">
-              <RoundedMedia src={getCoachPortrait(coach.id)} alt="" variant="booking" />
-              <span>{coach.name.split(' ').map((part) => part[0]).join('')}</span>
-            </div>
+            <BookingAvatar coach={coach} />
             <div>
               <h2 id="booking-coach-name">{coach.name}</h2>
               <p>{coach.topic} Coach</p>
@@ -198,18 +210,15 @@ function BookingForm({ bookings, onConfirm, initialCoach, original }: BookSlotPa
                 {orderedCoaches.map((option) => {
                   const isSelected = option.id === coach.id
                   return (
-                    <li className="booking-coach-option" key={option.id}>
-                      <div className="booking-coach-image">
-                        <RoundedMedia src={getCoachPortrait(option.id)} alt="" variant="booking" />
-                        <span>{option.experience} years</span>
-                      </div>
-                      <div className="booking-coach-details">
-                        <p>{option.topic} Coach</p>
-                        <strong>{option.name}</strong>
-                        <button type="button" aria-pressed={isSelected} aria-label={isSelected ? `${option.name} selected` : `Book Now with ${option.name}`} onClick={() => chooseCoach(option)}>
-                          {isSelected ? '✓ Selected' : 'Book Now'}
-                        </button>
-                      </div>
+                    <li key={option.id}>
+                      <button className="booking-coach-option" type="button" aria-pressed={isSelected} onClick={() => chooseCoach(option)}>
+                        <BookingAvatar coach={option} />
+                        <span className="booking-coach-details">
+                          <strong>{option.name}</strong>
+                          <span>{option.topic} Coach · {option.experience} years</span>
+                          <span className="booking-coach-selection" aria-hidden="true">{isSelected ? '✓ Selected' : 'Choose coach'}</span>
+                        </span>
+                      </button>
                     </li>
                   )
                 })}
@@ -221,11 +230,12 @@ function BookingForm({ bookings, onConfirm, initialCoach, original }: BookSlotPa
               <BookingCalendar
                 key={calendarKey}
                 days={days}
+                availableDays={availableSchedule.map(({ day }) => day)}
                 selected={date}
                 openDropdown={openDropdown === 'duration' ? null : openDropdown}
                 onDropdownOpenChange={changeOpenDropdown}
                 onSelect={(day) => {
-                  setDate(day)
+                  setPreferredDay(dateKey(day))
                   setStartAt(undefined)
                   setMessage('')
                 }}
@@ -245,14 +255,16 @@ function BookingForm({ bookings, onConfirm, initialCoach, original }: BookSlotPa
                   onOpenChange={(open) => changeOpenDropdown('duration', open)}
                   onChange={(value) => {
                     const minutes = sessionDurations.find((option) => option === Number(value))
-                    if (minutes) setDuration(minutes)
+                    if (!minutes || minutes === duration) return
+                    setDuration(minutes)
+                    setCalendarKey((key) => key + 1)
                     setMessage('')
                     setStartAt(undefined)
                   }}
                 />
               </div>
               <p className="booking-time-help">Times are shown in your local time zone.</p>
-              <div className="booking-times" role="group" aria-label={`Time slots for ${dateLabel.format(date)}`}>
+              {date ? <div className="booking-times" role="group" aria-label={`Time slots for ${dateLabel.format(date)}`}>
                 {slots.map((slot) => {
                   const isSelected = slot.startAt === selected?.startAt
                   return (
@@ -272,22 +284,19 @@ function BookingForm({ bookings, onConfirm, initialCoach, original }: BookSlotPa
                     </button>
                   )
                 })}
-              </div>
+              </div> : <p className="booking-no-times" role="status">No available times for this coach and duration.</p>}
 
               <p className="sr-only" role="status">
                 {selected
                   ? `Selected ${dateLabel.format(selected.startAt)}, ${timeLabel.formatRange(selected.startAt, selected.endAt)}, ${duration} minutes.`
-                  : !slots.some((slot) => slot.available) ? 'No available times for this day and duration.' : ''}
+                  : ''}
               </p>
               <section aria-labelledby="booking-summary-title">
-                <div className="booking-summary-mobile-heading">
-                  <StepHeading id="summary-step" step={4}>Summary of Booking</StepHeading>
-                </div>
                 <div className="booking-summary">
                   <h3 id="booking-summary-title">Your booking</h3>
                   <dl>
                     <div><dt>Coach</dt><dd>{coach.name}</dd></div>
-                    <div><dt>Date</dt><dd>{dateLabel.format(date)}</dd></div>
+                    <div><dt>Date</dt><dd>{date ? dateLabel.format(date) : 'No date available'}</dd></div>
                     <div><dt>Time</dt><dd>{selected ? timeLabel.formatRange(selected.startAt, selected.endAt) : 'Select a time'}</dd></div>
                     <div><dt>Duration</dt><dd>{duration} min</dd></div>
                   </dl>
@@ -299,7 +308,7 @@ function BookingForm({ bookings, onConfirm, initialCoach, original }: BookSlotPa
           </div>
 
           <section className="booking-goals" aria-labelledby="session-goals">
-            <StepHeading id="session-goals" step={4} mobileStep={5}>Session goals (optional)</StepHeading>
+            <StepHeading id="session-goals" step={4}>Session goals (optional)</StepHeading>
             <label htmlFor="booking-goals">What would you like to cover?</label>
             <textarea
               id="booking-goals"

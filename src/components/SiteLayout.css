@@ -4,16 +4,43 @@
   margin-inline: auto;
 }
 
-a.action-link:hover { text-decoration: underline; }
 
 .action-link {
   padding: var(--space-xs) var(--space-md);
   border-radius: var(--radius-pill);
-  background: var(--color-navy);
+  --control-bg: var(--color-navy);
   color: var(--color-on-navy);
   font-size: var(--size-ui);
   font-weight: 700;
   text-align: center;
+  overflow-wrap: anywhere;
+}
+
+:where(button, .action-link, .period-options span, .navigation a, .mobile-navigation-links a, .booking-profile-link, .dashboard-destinations a) {
+  background-color: var(--control-bg, transparent);
+}
+
+:where(button:enabled, a.action-link, .period-options span) { cursor: pointer; }
+:where(button:disabled, [aria-disabled='true']) { cursor: default; }
+
+:where(.action-link, .navigation a, .mobile-navigation-links a, .booking-profile-link, .dashboard-destinations a) {
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  :where(button:enabled, a.action-link, .period-options span, .navigation a, .mobile-navigation-links a, .booking-profile-link, .dashboard-destinations a):hover {
+    background-color: var(--control-hover, color-mix(in srgb, var(--control-bg, transparent) 92%, white));
+  }
+}
+
+:where(button:enabled, a.action-link, .period-options span, .navigation a, .mobile-navigation-links a, .booking-profile-link, .dashboard-destinations a):active {
+  background-color: var(--control-active, color-mix(in srgb, var(--control-bg, transparent) 92%, black));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(button, .action-link, .period-options span, .navigation a, .mobile-navigation-links a, .booking-profile-link, .dashboard-destinations a) {
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+  }
 }
 
 h1, h2, blockquote {
@@ -56,3 +83,4 @@ h2 {
 
 .pending-route { padding-block: var(--space-section); }
 .pending-route h1 { margin-bottom: var(--space-sm); font-size: var(--size-heading); }
+.pending-route p + .action-link { margin-top: var(--space-md); }

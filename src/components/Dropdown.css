@@ -1,4 +1,5 @@
 .filter-dropdown-trigger {
+  --control-hover: var(--color-booking-pale);
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
@@ -9,7 +10,7 @@
   padding: var(--space-xs) var(--space-sm);
   border: 1px solid transparent;
   border-radius: var(--radius-pill);
-  background: var(--color-on-navy);
+  --control-bg: var(--color-on-navy);
   color: var(--color-navy);
   font: inherit;
   text-align: start;
@@ -36,7 +37,6 @@
 
 .filter-dropdown-trigger:is(:hover, :focus-visible, [aria-expanded='true']) {
   border-color: var(--color-directory-blue);
-  background: var(--color-surface);
 }
 
 .filter-dropdown-trigger svg,
@@ -108,10 +108,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .filter-dropdown-trigger {
-    transition: border-color 180ms ease, background-color 180ms ease;
-  }
-
   .filter-dropdown-trigger svg { transition: rotate 180ms ease; }
 
   .filter-dropdown-panel {
@@ -120,8 +116,9 @@
 }
 
 .filter-dropdown-trigger[data-variant='dark'] {
+  --control-hover: #242424;
   border-radius: var(--radius-control);
-  background: var(--color-frame);
+  --control-bg: var(--color-frame);
   color: var(--color-on-navy);
 }
 

@@ -1,79 +1,107 @@
+import CoachCard from '../components/CoachCard'
 import DestinationLink from '../components/DestinationLink'
 import RoundedMedia from '../components/RoundedMedia'
 import SiteFooter from '../components/SiteFooter'
 import SiteHeader from '../components/SiteHeader'
 import { home } from '../content/home'
 import { site } from '../content/site'
-import { usePageMotion } from '../hooks/usePageMotion'
+import { getUpcomingSlots } from '../data/coachDirectory'
+import { coaches } from '../data/coaches'
 import './HomePage.css'
 
 const navigation = site.navigation.map((item) =>
   item.href === '/#contact' ? { ...item, href: home.contact.action.href } : item,
 )
+const featuredCoach = coaches[0]
 
 export default function HomePage() {
-  const motion = usePageMotion<HTMLElement>()
-  const { journey, hero, pulse, coaches, testimonial, closing, contact } = home
+  const { hero, features, coaches: directory, featured, testimonial, contact } = home
+  const now = new Date()
+  const featuredSlots = getUpcomingSlots(featuredCoach, now)
 
   return (
     <>
-      <SiteHeader className="home-header" action={journey} navigation={navigation} />
+      <SiteHeader className="home-header" navigation={navigation} action={{ label: 'Start Your Journey', href: directory.action.href }} />
 
-      <main ref={motion} className="page-width home-page" id="main-content" tabIndex={-1}>
-        <section className="hero" aria-labelledby="hero-title">
-          <h1 data-motion-entrance id="hero-title">{hero.title}</h1>
-          <div className="hero-visual">
-            <div className="hero-frame" data-motion-entrance>
-              <RoundedMedia {...hero.image} variant="hero" priority />
+      <main className="page-width home-page" id="main-content" tabIndex={-1}>
+        <section className="home-hero" aria-labelledby="hero-title">
+          <div>
+            <h1 id="hero-title">{hero.title}</h1>
+            <p>{hero.description}</p>
+            <div className="home-actions">
+              <DestinationLink className="action-link" href="/coaches">Find a coach</DestinationLink>
+              <DestinationLink className="action-link home-secondary" href="/book-a-slot">Book a slot</DestinationLink>
             </div>
           </div>
+          <div className="home-hero-frame">
+            <RoundedMedia {...hero.image} variant="hero" priority />
+          </div>
         </section>
 
-        <section className="home-section pulse" data-motion-reveal aria-labelledby="pulse-title">
-          <h2 id="pulse-title">{pulse.title}</h2>
-          <p className="section-description">{pulse.description}</p>
-          <RoundedMedia {...pulse.image} variant="wide" />
-        </section>
+        <ul className="home-grid home-features" aria-label="Coaching benefits" role="list">
+          {features.map(({ icon, title, description }) => (
+            <li key={title}>
+              <span className="home-feature-icon" aria-hidden="true">{icon}</span>
+              <h2>{title}</h2>
+              <p>{description}</p>
+            </li>
+          ))}
+        </ul>
 
-        <section className="home-section split-layout" data-motion-reveal id="coaches" aria-labelledby="coaches-title">
-          <div className="coach-copy">
-            <h2 id="coaches-title">{coaches.title}</h2>
-            <p className="section-description">{coaches.description}</p>
-            <ol className="coach-steps" role="list">
-              {coaches.steps.map((step, index) => (
-                <li key={step}>
-                  <span aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-                  {step}
-                </li>
-              ))}
-            </ol>
-            <DestinationLink className="action-link" href={coaches.action.href}>
-              {coaches.action.label}
+        <section className="home-section" id="coaches" tabIndex={-1} aria-labelledby="coaches-title">
+          <div className="home-section-heading">
+            <div>
+              <h2 id="coaches-title">{directory.title}</h2>
+              <p>{directory.description}</p>
+            </div>
+            <DestinationLink className="action-link home-secondary" href={directory.action.href}>
+              {directory.action.label}
             </DestinationLink>
           </div>
-          <RoundedMedia {...coaches.image} variant="coach" />
+          <div className="home-grid">
+            {coaches.slice(0, 3).map((coach) => {
+              const slots = getUpcomingSlots(coach, now)
+              return <CoachCard key={coach.id} coach={coach} slots={slots} matchingSlots={slots} />
+            })}
+          </div>
         </section>
 
-        <div className="home-section split-layout testimonial" data-motion-reveal>
-          <RoundedMedia {...testimonial.image} variant="testimonial" />
-          <figure className="testimonial-copy">
-            <blockquote><p>“{testimonial.quote}”</p></blockquote>
-            <figcaption>
-              {testimonial.name}
-              <span className="testimonial-role">{testimonial.role}</span>
+        <section className="home-section home-featured" aria-labelledby="featured-title">
+          <div>
+            <p className="home-eyebrow">Coach spotlight</p>
+            <h2 id="featured-title">{featured.title}</h2>
+            <p>{featured.description}</p>
+            <div className="home-actions">
+              <DestinationLink className="action-link" href={featured.action.href}>{featured.action.label}</DestinationLink>
+            </div>
+            <p className="home-featured-meta">{featuredCoach.topic} · {featuredCoach.experience} years of experience</p>
+          </div>
+          <CoachCard coach={featuredCoach} slots={featuredSlots} matchingSlots={featuredSlots} />
+        </section>
+
+        <section className="home-section" aria-labelledby="testimonial-title">
+          <div className="home-section-heading">
+            <div>
+              <h2 id="testimonial-title">What members say</h2>
+              <p>Hear about the Coachify experience.</p>
+            </div>
+          </div>
+          <figure>
+            <blockquote className="home-grid home-quotes">
+              {testimonial.quotes.map((quote) => <p key={quote}>{quote}</p>)}
+            </blockquote>
+            <figcaption className="home-attribution">
+              <RoundedMedia {...testimonial.image} variant="testimonial" />
+              <div>{testimonial.name}<span>{testimonial.role}</span></div>
             </figcaption>
           </figure>
-        </div>
+        </section>
 
-        <div className="home-section home-closing" data-motion-reveal>
-          <RoundedMedia {...closing} variant="wide" />
-        </div>
-
-        <section className="contact" data-motion-reveal id="contact" tabIndex={-1} aria-labelledby="contact-title">
+        <section className="home-section home-contact" id="contact" tabIndex={-1} aria-labelledby="contact-title">
           <h2 id="contact-title">{contact.title}</h2>
-          <p className="section-description">{contact.description}</p>
-          <DestinationLink className="action-link" href={contact.action.href}>
-            {contact.action.label}<span aria-hidden="true">↗</span>
+          <p>{contact.description}</p>
+          <DestinationLink className="action-link home-secondary" href={contact.action.href}>
+            {contact.action.label}
           </DestinationLink>
         </section>
       </main>

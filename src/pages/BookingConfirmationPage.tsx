@@ -18,8 +18,8 @@ export default function BookingConfirmationPage({ bookings }: { bookings: readon
   const coach = booking && coaches.find(({ id }) => id === booking.coachId)
 
   return (
-    <>
-      <BookingHeader minimal />
+    <div className="confirmation-layout">
+      <BookingHeader className="confirmation-header" minimal />
       <main className="page-width confirmation-page" id="main-content" tabIndex={-1}>
         <section className="confirmation-card" aria-labelledby="confirmation-heading">
           {booking && coach ? (
@@ -30,30 +30,28 @@ export default function BookingConfirmationPage({ bookings }: { bookings: readon
                 </svg>
               </span>
               <h1 id="confirmation-heading">Booking Confirmed</h1>
-              <p className="confirmation-message">Your booking has been successfully confirmed.</p>
+              <p className="confirmation-message">You’re all set. Your coaching session is confirmed.</p>
               <div className="confirmation-details">
                 <p>{coach.name} · {coach.topic} Coach</p>
                 <p>
                   <time dateTime={new Date(booking.startAt).toISOString()}>{dateLabel.format(booking.startAt)}</time>
                   {' · '}{timeLabel.formatRange(booking.startAt, booking.endAt)}
                 </p>
-                <p>Reference <strong>{booking.id}</strong></p>
+                <p>{booking.duration} minutes · Reference <strong>{booking.id}</strong></p>
               </div>
             </>
           ) : (
             <>
               <h1 id="confirmation-heading">Booking confirmation unavailable</h1>
-              <p className="confirmation-message">This session has no booking confirmation to display.</p>
+              <p className="confirmation-message">Check My Bookings for your upcoming sessions.</p>
             </>
           )}
           <div className="confirmation-actions">
-            <Link className="confirmation-action-desktop" to="/my-bookings">Back to My Bookings</Link>
-            <Link className="confirmation-action-desktop" to="/coaches">Find Another Coach</Link>
-            <Link className="confirmation-action-mobile" to="/coaches">Coaches</Link>
-            <Link className="confirmation-action-mobile" to="/my-bookings">My Bookings</Link>
+            <Link className="action-link" to="/my-bookings">View My Bookings</Link>
+            <Link className="confirmation-home-link" to="/">Back to Home</Link>
           </div>
         </section>
       </main>
-    </>
+    </div>
   )
 }

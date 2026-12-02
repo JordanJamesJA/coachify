@@ -1,0 +1,83 @@
+.coach-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  align-items: center;
+  grid-template-rows: auto auto auto 1fr auto auto;
+  gap: 0.65rem;
+  min-width: 0;
+  padding: clamp(1rem, 2.2vw, 1.625rem);
+  border-radius: 1rem;
+  background: var(--color-navy);
+  color: white;
+}
+
+.coach-card > :not(.media, .coach-card-initials, .coach-identity) { grid-column: 1 / -1; }
+
+.coach-card .media,
+.coach-card-initials {
+  grid-area: 1 / 1;
+  width: clamp(2.5rem, 4.6vw, 4rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-booking-pale);
+  color: var(--color-navy);
+}
+
+.coach-card-initials { display: grid; place-items: center; font-weight: 700; }
+.coach-card .coach-identity { grid-area: 1 / 2; }
+.coach-card .coach-identity p { color: var(--color-directory-selected); font-size: 0.875rem; }
+.coach-card h3 { margin: 0; font: 400 clamp(1.25rem, 2vw, 1.625rem) / 1.1 var(--font-display); }
+.coach-card .coach-profile-link { text-decoration: none; }
+.coach-card .coach-profile-link:hover { color: var(--color-booking-pale); }
+.coach-card .coach-description { align-self: start; }
+.coach-card .coach-skills li { background: #355683; color: white; }
+.coach-card .coach-availability > span:first-child { background: var(--color-booking-pale); color: var(--color-navy); }
+
+.coach-card .coach-book-link {
+  width: 100%;
+  --control-bg: #a5c2dd;
+  color: var(--color-navy);
+}
+
+.coach-card .media img { object-position: center 35%; }
+
+.coach-card .coach-experience {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  width: fit-content;
+  margin: 0;
+  padding-inline: var(--space-sm);
+  border-radius: var(--radius-pill);
+  background: var(--color-directory-panel);
+  color: var(--color-navy);
+  font-size: var(--size-ui);
+}
+
+.coach-card .coach-experience svg { width: 1rem; height: 1rem; }
+
+.coach-card .coach-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.coach-card .coach-skills li,
+.coach-card .coach-availability > span:first-child {
+  padding: 0.25rem var(--space-xs);
+  border-radius: var(--radius-pill);
+  font-size: var(--size-ui);
+}
+
+.coach-card .coach-availability {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  font-size: var(--size-ui);
+}
