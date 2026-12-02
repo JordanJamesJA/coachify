@@ -67,7 +67,6 @@ export default function SiteHeader({
 
     closeButton.current?.focus({ preventScroll: true })
     setClosing(true)
-    // A transition can be interrupted when the viewport or motion preference changes.
     closeFallback.current = window.setTimeout(() => dialog.current?.close(), 350)
   }
 

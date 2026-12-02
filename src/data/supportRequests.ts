@@ -25,7 +25,6 @@ export function validateSupportRequest(fields: SupportFields, emailValid: boolea
 }
 
 export function storeSupportRequest(fields: SupportFields) {
-  // Independent keys keep simultaneous requests from different tabs intact.
   const id = crypto.randomUUID()
   localStorage.setItem(`coachify.support.${id}`, JSON.stringify({
     id,

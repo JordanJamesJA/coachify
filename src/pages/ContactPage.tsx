@@ -114,7 +114,6 @@ function ContactForm() {
       saved.current = true
       setStatus('saved')
     } catch {
-      // Create a fresh render even if a previous attempt already showed this error.
       setErrors({})
       setStatus('failed')
     }
@@ -161,7 +160,7 @@ function ContactForm() {
             <label htmlFor="contact-message">Message <span aria-hidden="true">*</span></label>
             <textarea id="contact-message" name="message" required maxLength={messageLimit} placeholder="Tell us more about your question, issue or feedback…" value={fields.message}
               aria-invalid={!!errors.message} aria-describedby={describe('message', 'contact-message-limit')} onChange={(event) => update('message', event.target.value)} />
-            <span id="contact-message-limit" className="sr-only">Maximum {messageLimit} characters.</span>
+            <span id="contact-message-limit" className="sr-only">{fields.message.length} of {messageLimit} characters used.</span>
             <p className="contact-count" aria-hidden="true">{fields.message.length} / {messageLimit}</p>
             {error('message')}
           </div>
@@ -171,16 +170,15 @@ function ContactForm() {
           {status === 'saved' && 'Your message was saved in this browser.'}
           {status === 'failed' && 'Your message could not be saved. Check that browser storage is available and try again.'}
         </p>
-        {status === 'saved'
-          ? <button type="button" className="action-link contact-submit" onClick={() => {
-            focusTarget.current = document.getElementById('contact-name')
-            saved.current = false
-            setFields(initialFields)
-            setErrors({})
-            setStatus('idle')
-          }}>Write another message<Icon name="arrow" /></button>
-          : <button type="submit" className="action-link contact-submit" aria-describedby="contact-storage-note">Send Message<Icon name="arrow" /></button>}
+        {status !== 'saved' && <button type="submit" className="action-link contact-submit" aria-describedby="contact-storage-note">Send Message<Icon name="arrow" /></button>}
       </form>
+      {status === 'saved' && <button type="button" className="action-link contact-submit" onClick={() => {
+        focusTarget.current = document.getElementById('contact-name')
+        saved.current = false
+        setFields(initialFields)
+        setErrors({})
+        setStatus('idle')
+      }}>Write another message<Icon name="arrow" /></button>}
     </section>
   )
 }

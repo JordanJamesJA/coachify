@@ -1,391 +1,91 @@
 # Coachify
 
-A responsive office-hours scheduling application designed to simplify session booking and management between learners and coaches.
+## Project overview
 
-Developed as part of the Intellibus Academy Group Project.
+Coachify is a web prototype for finding a coach and scheduling a one-on-one session. It brings coach profiles, available time slots, and booking management into one place so learners can go from browsing to confirming a session without coordinating availability manually.
 
----
+## Core features
 
-## Table of Contents
+- Search and filter the coach directory, then review coach profiles and availability.
+- Book a 15-, 30-, 45-, or 60-minute session and view its confirmation.
+- Review upcoming, past, and cancelled bookings. Reschedule or cancel an upcoming session before it starts.
+- Use the demo dashboard to review the next session, track preparation, and change its displayed time zone.
+- Open Contact & Support at `/contact` to browse FAQs or save a demo support request.
 
-- [Overview](#overview)
-- [Features](#features)
-- [Technology Stack](#technology-stack)
-- [Technical Decisions](#technical-decisions)
-- [Getting Started](#getting-started)
-- [Available Scripts](#available-scripts)
-- [Mock Data](#mock-data)
-- [Responsive Design](#responsive-design)
-- [Accessibility](#accessibility)
-- [Known Limitations](#known-limitations)
-- [Future Improvements](#future-improvements)
+## Technology stack and decisions
 
----
+| Technology or approach | Role in Coachify |
+| --- | --- |
+| Vite | Runs the local development server with hot updates and bundles the client for production. |
+| React | Supports shared components for navigation, coach cards, calendars, and booking controls across screens. |
+| TypeScript | Defines shared types for coaches, availability, bookings, and support requests so pages and data functions agree on the data they exchange. |
+| React Router | Gives the directory, profiles, bookings, dashboard, and support screens their own URLs while preserving client-side navigation. |
+| CSS | Shared custom properties define typography, spacing, and colors. Page and component styles handle layout and interaction states without a separate UI framework. |
+| React state | The route component holds bookings so booking, confirmation, management, and dashboard screens use the same records. Forms and controls keep their interaction state in the components that own them. |
+| Mock data | Local fixtures and scheduling functions make the booking workflow usable without a backend or service credentials. |
+| ESLint | Checks source code, including TypeScript and React Hooks rules. |
 
-## Overview
+## Prerequisites
 
-Coachify is a client-side scheduling application that provides learners
-with a centralized platform for discovering coaches, viewing their
-availability, scheduling office-hours sessions, and managing existing
-bookings.
+- Git for cloning the repository.
+- Node.js 20.19+ on the 20.x line, 22.13+ on the 22.x line, or 24+. These ranges satisfy the locked build and lint tools.
+- npm, included with Node.js.
 
-The application addresses common scheduling challenges, including
-conflicting appointments, limited visibility into coach availability,
-and inefficient booking management.
+## Getting started
 
-The primary objectives of Coachify are to:
+1. Clone the repository and enter the project directory.
 
-- Simplify the office-hours booking process.
-- Provide clear visibility into coach availability.
-- Prevent conflicting and overlapping appointments.
-- Enable learners to manage their bookings independently.
-- Deliver a consistent and accessible experience across devices.
-
-## Features
-
-### Coach Discovery
-
-- Browse available coaches.
-- View coach profiles and relevant professional information.
-- Search and filter coaches.
-- Access individual coach availability.
-
-### Session Booking
-
-- Calendar-based date selection.
-- Dynamic time-slot selection.
-- Session durations ranging from 15 to 60 minutes.
-- Session goals and additional booking information.
-- Scheduling conflict prevention.
-- Booking confirmation and reference information.
-
-### Booking Management
-
-- Centralized booking dashboard.
-- Booking statistics and appointment overview.
-- Booking status categorization.
-- Appointment rescheduling.
-- Booking cancellation with confirmation.
-- Optional cancellation reasons.
-- Release of reserved availability following cancellation.
-
-### User Experience
-
-- Responsive desktop, tablet, and mobile layouts.
-- Consistent visual design and reusable interface components.
-- Keyboard-accessible navigation.
-- Interactive feedback and transition states.
-- Accessible form controls and dialogs.
-
-## Technology Stack
-
-- **React** — Component-based user interface development.
-- **Vite** — Development server and production build tooling.
-- **TypeScript** — Static typing and type-safe development.
-- **React Router** — Client-side routing and navigation.
-- **CSS** — Styling, responsive layouts, and design tokens.
-- **ESLint** — Static code analysis and code quality enforcement.
-- **Git and GitHub** — Version control and collaboration.
-
-## Technical Decisions
-
-### React
-
-React was selected for its component-based architecture, which
-supports the development of reusable, maintainable, and independently
-managed interface components.
-
-Its declarative rendering model allows the interface to respond
-efficiently to changes in booking information, coach availability,
-form inputs, and application state.
-
-This approach reduces unnecessary code duplication while maintaining
-consistent behavior across the application.
-
-### Vite
-
-Vite was selected as the React application setup instead of Next.js
-because Coachify is a client-side application that does not require
-server-side rendering, backend API routes, or server-side
-authentication.
-
-Vite provides:
-
-- A lightweight development environment.
-- Fast development server startup.
-- Hot Module Replacement (HMR).
-- Native TypeScript support.
-- Optimized production builds.
-- Minimal configuration overhead.
-
-Using Vite allows the application to satisfy its functional
-requirements without introducing unnecessary architectural complexity.
-
-### TypeScript
-
-TypeScript was selected to improve code reliability, maintainability,
-and development-time error detection.
-
-Static typing provides clearer contracts between components and
-application data, particularly when working with coach profiles,
-availability slots, booking records, and form inputs.
-
-TypeScript also improves developer tooling, refactoring confidence,
-and collaboration by making expected data structures explicit.
-
-### React Router
-
-React Router was selected to manage navigation between application
-screens without requiring full-page reloads.
-
-Client-side routing supports a continuous booking experience while
-allowing individual screens to maintain distinct responsibilities.
-
-This provides a scalable navigation structure that can accommodate
-additional application features in the future.
-
-### CSS
-
-CSS was selected to provide direct control over the application's
-visual presentation and responsive behavior.
-
-Shared design tokens and reusable styling patterns promote consistency
-across typography, colors, spacing, component states, and layout
-breakpoints.
-
-This approach also avoids introducing an additional styling framework
-where the project's requirements can be satisfied using native CSS.
-
-### ESLint
-
-ESLint was incorporated to identify potential implementation issues,
-enforce consistent coding practices, and support maintainable code.
-
-Static analysis complements TypeScript by identifying issues that may
-not necessarily result in compilation errors.
-
-## Getting Started
-
-### Prerequisites
-
-Ensure the following tools are installed before running the application:
-
-- Node.js
-- npm
-- Git
-
-### Installation
-
-1. Clone the repository:
-
-   ```bash
-   git clone <repository-url>
-   ```
-
-2. Navigate to the project directory:
-
-   ```bash
+   ```sh
+   git clone https://github.com/JordanJamesJA/coachify.git
    cd coachify
    ```
 
-3. Install the project dependencies:
+2. Install the versions pinned in the lockfile.
 
-   ```bash
-   npm install
+   ```sh
+   npm ci
    ```
 
-4. Start the development server:
+3. Start the development server and open the URL Vite prints, usually `http://localhost:5173`.
 
-   ```bash
+   ```sh
    npm run dev
    ```
 
-5. Open the local development URL displayed in the terminal.
+## Available scripts
 
-   The default Vite development URL is:
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the Vite development server. |
+| `npm run build` | Type-check the project with `tsc -b` and build the production bundle in `dist/`. |
+| `npm run lint` | Run ESLint on the project. |
+| `npm run preview` | Serve the production build locally after running the build. |
 
-   ```text
-   http://localhost:5173
-   ```
+## Project structure
 
-No external database, backend service, or API credentials are required
-to run the application.
+| Path | Responsibility |
+| --- | --- |
+| `src/App.tsx` | Route definitions, route focus management, and shared booking state. |
+| `src/pages/` | Route screens and page-specific styles. |
+| `src/components/` | Shared navigation, cards, calendars, and form controls. |
+| `src/data/` | Demo fixtures, scheduling rules, booking operations, and support request storage. |
+| `src/content/` | Shared site copy and navigation configuration. |
+| `src/hooks/` | Keyboard focus handling for dialogs. |
+| `src/index.css` | Global styles and design tokens. |
+| `src/assets/` and `public/` | Bundled imagery and static assets. |
 
-## Available Scripts
+## Accessibility and responsiveness
 
-### Development
+The interface uses semantic controls, labeled fields, visible focus indicators, and a skip-to-content link. Keyboard handling covers mobile navigation, booking dialogs, and support accordions. The support form associates errors with their fields and moves focus to the first invalid field on submission. Media queries adapt navigation and layouts for narrow screens, and motion effects respect the reduced-motion preference.
 
-```bash
-npm run dev
-```
+## Mock data and limitations
 
-Starts the local development server with Hot Module Replacement.
+Coach profiles, availability, and the dashboard identity use local demo data. Booking changes are shared during client-side navigation and reset to the fixtures on a full reload. Dashboard preparation and time-zone preferences are held in memory.
 
-### Production Build
+The support form saves the sender name, email, subject, message, unique ID, and timestamp in browser local storage under `coachify.support.<id>`. Requests survive reloads in the same browser and origin until that site data is cleared. Support details are examples, and the form sends no email.
 
-```bash
-npm run build
-```
+The prototype has no backend, authentication, or cross-device synchronization. Live sessions, account changes, and notifications are unavailable.
 
-Compiles and bundles the application for production deployment.
+## License
 
-### Production Preview
-
-```bash
-npm run preview
-```
-
-Serves the production build locally for verification.
-
-### Linting
-
-```bash
-npm run lint
-```
-
-Runs ESLint to identify code quality and implementation issues.
-
-## Mock Data
-
-Coachify operates using locally defined mock data rather than an
-external database or live API.
-
-The mock data simulates the information required to support the
-application's scheduling and booking workflows.
-
-### Coach Data
-
-Represents fictional coach profiles, including professional
-information and associated availability.
-
-### Availability Data
-
-Represents the dates and time slots available for scheduling
-office-hours sessions.
-
-Availability information is used to determine valid booking options
-and prevent conflicting appointments within the simulated environment.
-
-### Booking Data
-
-Represents existing and newly created appointments, including
-associated coaches, scheduled dates, session durations, and booking
-statuses.
-
-Booking information supports the creation, management, rescheduling,
-and cancellation of appointments.
-
-### Purpose of Mock Data
-
-Using mock data allows the application to:
-
-- Demonstrate the complete scheduling workflow.
-- Operate independently of backend infrastructure.
-- Maintain a controlled development and testing environment.
-- Reduce external dependencies.
-- Support predictable testing scenarios.
-
-All coach profiles and appointment records are simulated and do not
-represent live scheduling information.
-
-## Responsive Design
-
-Coachify uses responsive layouts to accommodate different screen
-sizes while maintaining consistent functionality and visual identity.
-
-The application defines three primary viewport ranges:
-
-- **Mobile:** Below 800px.
-- **Tablet:** 800px to 1279px.
-- **Desktop:** 1280px and above.
-
-Navigation, component positioning, typography, spacing, and interactive
-elements adapt according to the available viewport.
-
-Responsive implementation considers:
-
-- Readability across screen sizes.
-- Appropriate touch targets.
-- Prevention of horizontal overflow.
-- Adaptive navigation patterns.
-- Flexible component layouts.
-- Consistent access to core application functionality.
-
-## Accessibility
-
-Accessibility is a fundamental consideration in Coachify's design
-and implementation.
-
-The application aims to support users who navigate through keyboard
-input rather than a mouse or touchscreen.
-
-Accessibility considerations include:
-
-- Logical keyboard navigation and tab order.
-- Visible keyboard focus indicators.
-- Semantic HTML elements.
-- Accessible buttons, links, and form controls.
-- Appropriate ARIA attributes where required.
-- Keyboard-operable dropdowns and selection controls.
-- Dialog focus management.
-- Reduced-motion considerations.
-- Accessible interaction and validation feedback.
-
-The application targets WCAG Level AA contrast requirements:
-
-- A minimum contrast ratio of 4.5:1 for normal text.
-- A minimum contrast ratio of 3:1 for large text.
-- A minimum contrast ratio of 3:1 for applicable non-text
-  interface components.
-
-Accessibility implementation is subject to manual verification.
-These design targets do not constitute formal WCAG certification.
-
-## Known Limitations
-
-Coachify was developed as a frontend application prototype within
-the scope of the Intellibus Academy project.
-
-The following limitations reflect the current implementation scope:
-
-- **Mock data:** The application does not retrieve information from
-  a live backend or database.
-
-- **Authentication:** User authentication, authorization, and
-  account management are outside the current project scope.
-
-- **Multi-user synchronization:** Booking information is not
-  synchronized across multiple users or devices.
-
-- **Conflict prevention:** Scheduling conflicts are managed within
-  the simulated client-side environment rather than through
-  server-side validation.
-
-- **Notifications:** Real-time email notifications and automated
-  appointment reminders are not implemented.
-
-- **Calendar integration:** External calendar synchronization is
-  not supported.
-
-- **Production readiness:** The application demonstrates the core
-  scheduling workflow and is not intended to operate as a live,
-  production scheduling service without further development.
-
-## Future Improvements
-
-Potential improvements beyond the current project scope include:
-
-- Backend API and database integration.
-- User authentication and role-based authorization.
-- Dedicated learner and coach accounts.
-- Coach availability management.
-- Server-side booking validation.
-- Real-time availability synchronization.
-- Automated booking confirmations and reminders.
-- External calendar integration.
-- Expanded automated testing.
-- Further accessibility testing and refinement.
-
----
-
-Developed as part of the Intellibus Academy Group Project.
+Distributed under the [MIT License](LICENSE).

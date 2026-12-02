@@ -25,7 +25,6 @@ export function getUpcomingSlots({ availability }: Coach, now: Date) {
   const { count, firstWeekday, firstHour, firstMinute } = availability
   const slots: Date[] = []
 
-  // Repeat the mock intervals each week, including slots that carry into the next day.
   const hoursPerDay = 18 - firstHour
   const daysSpanned = Math.floor((count - 1) / hoursPerDay)
   const offset = (firstWeekday - now.getDay() + 7) % 7
