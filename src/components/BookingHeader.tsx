@@ -5,9 +5,11 @@ const myBookings = { label: 'My Bookings', href: '/my-bookings' }
 const profile = { label: 'User Profile', href: '/user-profile' }
 
 const navigation = [
+  { label: 'Home', href: '/' },
   { label: 'Coaches', href: '/coaches' },
   { label: 'Book a Slot', href: '/book-a-slot' },
   myBookings,
+  { label: 'Contact', href: '/contact' },
 ]
 
 export default function BookingHeader({ minimal = false, className }: {

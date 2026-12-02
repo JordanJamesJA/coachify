@@ -4,14 +4,10 @@ import RoundedMedia from '../components/RoundedMedia'
 import SiteFooter from '../components/SiteFooter'
 import SiteHeader from '../components/SiteHeader'
 import { home } from '../content/home'
-import { site } from '../content/site'
 import { getUpcomingSlots } from '../data/coachDirectory'
 import { coaches } from '../data/coaches'
 import './HomePage.css'
 
-const navigation = site.navigation.map((item) =>
-  item.href === '/#contact' ? { ...item, href: home.contact.action.href } : item,
-)
 const featuredCoach = coaches[0]
 
 export default function HomePage() {
@@ -21,7 +17,7 @@ export default function HomePage() {
 
   return (
     <>
-      <SiteHeader className="home-header" navigation={navigation} action={{ label: 'Start Your Journey', href: directory.action.href }} />
+      <SiteHeader className="home-header" action={{ label: 'Start Your Journey', href: directory.action.href }} />
 
       <main className="page-width home-page" id="main-content" tabIndex={-1}>
         <section className="home-hero" aria-labelledby="hero-title">

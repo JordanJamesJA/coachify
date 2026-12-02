@@ -4,7 +4,7 @@ export const site = {
     { label: 'Home', href: '/' },
     { label: 'Coaches', href: '/coaches' },
     { label: 'Book a Slot', href: '/book-a-slot' },
-    { label: 'Contact Us', href: '/#contact' },
+    { label: 'Contact Us', href: '/contact' },
   ] as readonly { label: string; href?: string }[],
   rights: 'All Rights Reserved',
 }

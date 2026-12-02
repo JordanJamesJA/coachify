@@ -6,6 +6,7 @@ import BookSlotPage from './pages/BookSlotPage'
 import BookingConfirmationPage from './pages/BookingConfirmationPage'
 import CoachDetailsPage from './pages/CoachDetailsPage'
 import CoachesPage from './pages/CoachesPage'
+import ContactPage from './pages/ContactPage'
 import HomePage from './pages/HomePage'
 import MyBookingsPage from './pages/MyBookingsPage'
 import UserProfilePage from './pages/UserProfilePage'
@@ -48,12 +49,7 @@ function AppRoutes() {
         <Route path="/" element={<HomePage />} />
         <Route path="/coaches" element={<CoachesPage />} />
         <Route path="/coaches/:coachId" element={<CoachDetailsPage bookings={bookings} />} />
-        <Route path="/contact" element={
-          <main className="page-width pending-route" id="main-content" tabIndex={-1}>
-            <h1>Contact page pending</h1>
-            <Link to="/">Back to Home</Link>
-          </main>
-        } />
+        <Route path="/contact" element={<ContactPage />} />
         <Route path="/book-a-slot" element={
           <BookSlotPage bookings={bookings} onConfirm={(booking) => setBookings((current) =>
             booking.rescheduledFrom

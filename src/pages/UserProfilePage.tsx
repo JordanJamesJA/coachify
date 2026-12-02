@@ -6,9 +6,9 @@ import RoundedMedia from '../components/RoundedMedia'
 import type { Booking } from '../data/booking'
 import { getBookingGroups, isManageable } from '../data/bookingManagement'
 import { coaches } from '../data/coaches'
+import { demoProfile } from '../data/demoProfile'
 import './UserProfilePage.css'
 
-const demoProfile = { name: 'Aniya Harvey', email: 'aniya@school.example', initials: 'AH' }
 const stages = ['Booked', 'Prepare', 'Session', 'Follow-up']
 const tasks = ['Set your goal', 'Add a question for your coach', 'Add to your calendar']
 const destinations = [
